@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { TierMakerIcon } from '@/components/tier-maker-icon'
-import { TierRowsBackground } from '@/components/tier-rows-background'
+import { HeroClip } from '@/components/hero-clip'
 import { HeroDemo } from '@/components/hero-demo'
 import { FadeUp } from '@/components/ui/fade-up'
 import { SiteFooter } from '@/components/site-footer'
@@ -93,7 +93,7 @@ export default function HomePage() {
         className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-6 md:py-8"
       >
         <section className="relative overflow-hidden rounded-xl border border-border bg-card">
-          <TierRowsBackground />
+          <HeroClip />
           <div className="relative grid grid-cols-1 gap-8 p-7 lg:grid-cols-2 lg:items-center lg:p-10">
             <div className="flex flex-col justify-center">
               <FadeUp delay={0}>
