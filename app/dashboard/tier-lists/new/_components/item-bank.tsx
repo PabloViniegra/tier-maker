@@ -93,7 +93,7 @@ export function ItemBank({
       </Button>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        JPG, PNG, WEBP, GIF up to 5 MB each.
+        JPG, PNG, WEBP, GIF. GIFs up to 5 MB.
       </p>
 
       <Droppable droppableId={BANK_DROPPABLE} direction="vertical">

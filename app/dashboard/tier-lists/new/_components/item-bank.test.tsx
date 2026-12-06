@@ -189,7 +189,7 @@ describe('ItemBank paste discoverability', () => {
     render(<ItemBank onPickFiles={() => undefined} />)
 
     expect(
-      screen.getByText('JPG, PNG, WEBP, GIF up to 5 MB each.')
+      screen.getByText('JPG, PNG, WEBP, GIF. GIFs up to 5 MB.')
     ).toBeInTheDocument()
     expect(screen.queryByText(/paste \(Ctrl\+V\)/i)).not.toBeInTheDocument()
   })

@@ -17,6 +17,7 @@ import {
 } from '@/lib/stores/tier-editor'
 import { useTierDnd } from '@/lib/hooks/use-tier-dnd'
 import { MAX_FILE_SIZE, MAX_ITEM_COUNT } from '@/lib/validators/tier-list'
+import { compressImage } from '@/lib/image-compress'
 import { MetadataPanel } from './metadata-panel'
 import { ItemBank } from './item-bank'
 import { TierBoard } from './tier-board'
@@ -107,7 +108,7 @@ export function TierListCreator({
           toast.error(`${file.name} is not an image`)
           continue
         }
-        if (file.size > MAX_FILE_SIZE) {
+        if (file.type === 'image/gif' && file.size > MAX_FILE_SIZE) {
           toast.error(`${file.name} is larger than 5 MB`)
           continue
         }
@@ -135,20 +136,32 @@ export function TierListCreator({
     setPendingFiles(null)
     const { addUploadingItem, markItemUploaded, markItemError } =
       useTierEditor.getState()
-    await Promise.all(
-      labeled.map(async ({ file, label }) => {
-        const id = addUploadingItem(label)
-        try {
-          const fd = new FormData()
-          fd.append('file', file)
-          const { url } = await uploadImagesAction(fd)
-          markItemUploaded(id, url)
-        } catch (err) {
+    const queued = labeled.map(({ file, label }) => ({
+      file,
+      id: addUploadingItem(label),
+    }))
+    const uploads: Promise<void>[] = []
+    // Decoding happens at full resolution, so compress one image at a time to
+    // keep memory bounded on phones; uploads still run in parallel.
+    for (const { file, id } of queued) {
+      const upload = async (compressed: File) => {
+        if (compressed.size > MAX_FILE_SIZE) {
+          throw new Error(`${file.name} is larger than 5 MB`)
+        }
+        const fd = new FormData()
+        fd.append('file', compressed)
+        const { url } = await uploadImagesAction(fd)
+        markItemUploaded(id, url)
+      }
+      const compressed = await compressImage(file).catch(() => file)
+      uploads.push(
+        upload(compressed).catch((err) => {
           markItemError(id)
           toast.error(err instanceof Error ? err.message : 'Upload failed')
-        }
-      })
-    )
+        })
+      )
+    }
+    await Promise.all(uploads)
   }, [])
 
   useEffect(() => {
@@ -294,7 +307,7 @@ function PageDropOverlay() {
         />
         <p className="font-heading text-base">Drop images to upload</p>
         <p className="text-xs text-muted-foreground">
-          JPG, PNG, WEBP, GIF · up to 5 MB each
+          JPG, PNG, WEBP, GIF · GIFs up to 5 MB
         </p>
       </div>
     </div>

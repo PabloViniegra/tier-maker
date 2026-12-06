@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { htmlSafeJson } from '@/lib/utils/html-safe-json'
 import { STAGGER_DELAY, staggerIndex } from '@/lib/motion-variants'
 import { buttonVariants } from '@/components/ui/button'
+import { MAX_ITEM_COUNT } from '@/lib/validators/tier-list'
 
 const HEADLINE = 'Drag your images into tiers.'
 const SUBHEAD =
@@ -16,8 +17,8 @@ const SUBHEAD =
 
 const FEATURES = [
   {
-    title: 'Images up to 5 MB',
-    body: 'JPG, PNG, WEBP or GIF, picked from disk, dropped in, or pasted from the clipboard. Up to 30 items per list.',
+    title: `Up to ${MAX_ITEM_COUNT} images`,
+    body: 'JPG, PNG, WEBP or GIF, picked from disk, dropped in, or pasted from the clipboard. Photos are resized automatically; GIFs up to 5 MB.',
   },
   {
     title: 'New lists start with S to F',
@@ -152,8 +153,8 @@ export default function HomePage() {
 
         <FadeUp className="mt-10 flex flex-col items-start gap-3 border-t border-border pt-6 md:flex-row md:items-center md:justify-between">
           <p className="text-sm text-muted-foreground">
-            Other people&apos;s public lists are on Explore. You can fill one
-            in and export it without an account.
+            Other people&apos;s public lists are on Explore. You can fill one in
+            and export it without an account.
           </p>
           <Link
             href="/explore"
