@@ -292,3 +292,8 @@ export const tierDistributionVariants = {
     transition: { duration: 0.6, ease: EASE_SMOOTH, delay },
   }),
 } satisfies Variants
+
+export const canvasRevealVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.9, ease: EASE_SMOOTH } },
+} satisfies Variants

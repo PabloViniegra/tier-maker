@@ -1,8 +1,8 @@
 import Link from 'next/link'
 
+import { AuthArt } from '@/components/auth-art'
 import { AuthTierPreview } from '@/components/auth-tier-preview'
 import { TierMakerIcon } from '@/components/tier-maker-icon'
-import { TierRowsBackground } from '@/components/tier-rows-background'
 import { FadeUp } from '@/components/ui/fade-up'
 
 interface AuthLayoutProps {
@@ -26,8 +26,8 @@ function Wordmark({ className }: { className?: string }) {
 export default function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <div className="flex min-h-dvh">
-      <div className="relative hidden min-h-dvh flex-col justify-center overflow-hidden border-r border-border bg-card px-10 py-10 lg:flex lg:w-1/2">
-        <TierRowsBackground showLabels={false} />
+      <div className="relative hidden min-h-dvh flex-col justify-end overflow-hidden border-r border-border bg-card px-10 py-10 lg:flex lg:w-1/2">
+        <AuthArt />
         <div className="relative z-10">
           <Wordmark />
           <p className="mt-1 text-sm text-muted-foreground">
