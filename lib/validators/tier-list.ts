@@ -3,7 +3,6 @@ import { isAllowedImageUrl } from '@/lib/blob-url'
 
 export const MIN_ROW_COUNT = 1
 export const MAX_ROW_COUNT = 10
-export const MIN_ITEM_COUNT = 0
 export const MAX_ITEM_COUNT = 70
 export const MAX_TITLE_LENGTH = 80
 export const MAX_DESCRIPTION_LENGTH = 500
@@ -125,8 +124,6 @@ export const imageUploadSchema = z.object({
     message: 'Image must be JPG, PNG, WEBP or GIF',
   }),
 })
-
-export type ImageUploadInput = z.infer<typeof imageUploadSchema>
 
 export function buildCatalogue(
   bankItems: ImageItem[],

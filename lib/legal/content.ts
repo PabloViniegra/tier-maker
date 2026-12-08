@@ -3,12 +3,6 @@ export type LegalSection = {
   content: string
 }
 
-export type LegalPageData = {
-  title: string
-  lastUpdated: string
-  sections: LegalSection[]
-}
-
 export const termsSections: LegalSection[] = [
   {
     title: '1. Acceptance of terms',

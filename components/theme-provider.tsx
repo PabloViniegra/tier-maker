@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes'
 import { useThemeToggle } from '@/hooks/use-theme-toggle'
+import { isEditableTarget } from '@/lib/utils/is-editable-target'
 
 function ThemeProvider({
   children,
@@ -37,19 +38,6 @@ function ThemeColorSync() {
   return null
 }
 
-function isTypingTarget(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) {
-    return false
-  }
-
-  return (
-    target.isContentEditable ||
-    target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.tagName === 'SELECT'
-  )
-}
-
 function ThemeHotkey() {
   const { toggleTheme } = useThemeToggle()
 
@@ -58,7 +46,7 @@ function ThemeHotkey() {
       if (event.defaultPrevented || event.repeat) return
       if (event.metaKey || event.ctrlKey || event.altKey) return
       if (!event.key || event.key.toLowerCase() !== 'd') return
-      if (isTypingTarget(event.target)) return
+      if (isEditableTarget(event.target)) return
       toggleTheme()
     }
 

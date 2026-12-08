@@ -1,7 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useTierEditor, initialState } from '@/lib/stores/tier-editor'
+import {
+  editorMetadataFromSeed,
+  initialState,
+  useTierEditor,
+  type TierListDetailSeed,
+} from '@/lib/stores/tier-editor'
 import {
   deleteTierFill,
   getTierFill,
@@ -9,7 +14,6 @@ import {
 } from '@/lib/idb/tier-fill-store'
 import { buildTierFillKey } from '@/lib/idb/tier-fill-key'
 import { mergeTierFill } from '@/lib/idb/merge-tier-fill'
-import type { TierListDetailSeed } from '@/lib/stores/tier-editor'
 
 const DEBOUNCE_MS = 500
 
@@ -47,13 +51,7 @@ export function useTierFillPersistence(
       const current = seedRef.current
       const merged = mergeTierFill(current, null)
       useTierEditor.setState({
-        metadata: {
-          title: current.title,
-          description: current.description ?? '',
-          category: current.category,
-          coverImageUrl: current.coverImageUrl ?? undefined,
-          isPublic: current.isPublic ?? true,
-        },
+        metadata: editorMetadataFromSeed(current),
         rows: merged.rows,
         bankItems: merged.bankItems,
       })
@@ -87,13 +85,7 @@ export function useTierFillPersistence(
         const merged = mergeTierFill(current, draft)
         useTierEditor.setState((s) => ({
           ...s,
-          metadata: {
-            title: current.title,
-            description: current.description ?? '',
-            category: current.category,
-            coverImageUrl: current.coverImageUrl ?? undefined,
-            isPublic: current.isPublic ?? true,
-          },
+          metadata: editorMetadataFromSeed(current),
           rows: merged.rows,
           bankItems: merged.bankItems,
         }))

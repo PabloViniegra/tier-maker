@@ -101,6 +101,18 @@ export const initialState: State = (() => {
   }
 })()
 
+export function editorMetadataFromSeed(
+  data: TierListDetailSeed
+): EditorMetadata {
+  return {
+    title: data.title,
+    description: data.description ?? '',
+    category: data.category,
+    coverImageUrl: data.coverImageUrl ?? undefined,
+    isPublic: data.isPublic ?? true,
+  }
+}
+
 function removeAt<T>(arr: T[], index: number): T[] {
   const next = arr.slice()
   next.splice(index, 1)
@@ -223,13 +235,7 @@ export const useTierEditor = create<State & Actions>()((set) => ({
   reset: () => set(initialState),
   initFromDb: (data) =>
     set({
-      metadata: {
-        title: data.title,
-        description: data.description ?? '',
-        category: data.category,
-        coverImageUrl: data.coverImageUrl ?? undefined,
-        isPublic: data.isPublic ?? true,
-      },
+      metadata: editorMetadataFromSeed(data),
       bankItems: data.sidebarItems.map((item) => ({
         id: newId(),
         url: item.url,
@@ -254,13 +260,7 @@ export function editorSnapshotFromSeed(
   data: TierListDetailSeed
 ): TierEditorSnapshot {
   return {
-    metadata: {
-      title: data.title,
-      description: data.description ?? '',
-      category: data.category,
-      coverImageUrl: data.coverImageUrl ?? undefined,
-      isPublic: data.isPublic ?? true,
-    },
+    metadata: editorMetadataFromSeed(data),
     bankItems: data.sidebarItems.map((item) => ({
       id: '',
       url: item.url,

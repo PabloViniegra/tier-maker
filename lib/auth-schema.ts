@@ -59,5 +59,4 @@ export const changePasswordSchema = z
     path: ['confirmPassword'],
   })
 
-export type VerificationOtpInput = z.infer<typeof verificationOtpSchema>
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>

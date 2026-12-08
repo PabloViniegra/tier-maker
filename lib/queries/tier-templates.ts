@@ -396,34 +396,29 @@ export type PublicTierListsParams = {
   pageSize: number
 }
 
-export async function getPublicTierListById(
-  id: string
-): Promise<TierListDetail | null> {
-  const [[tpl], rows] = await Promise.all([
-    db
-      .select({
-        id: tierTemplates.id,
-        slug: tierTemplates.slug,
-        title: tierTemplates.title,
-        description: tierTemplates.description,
-        category: tierTemplates.category,
-        creatorName: user.name,
-        coverImageUrl: tierTemplates.coverImageUrl,
-        sidebarItems: tierTemplates.sidebarItems,
-        createdAt: tierTemplates.createdAt,
-        creatorId: tierTemplates.creatorId,
-        likeCount: likeCountExpr,
-      })
-      .from(tierTemplates)
-      .leftJoin(user, eq(tierTemplates.creatorId, user.id))
-      .where(and(eq(tierTemplates.id, id), eq(tierTemplates.isPublic, true))),
-    db
-      .select()
-      .from(tierRows)
-      .where(eq(tierRows.templateId, id))
-      .orderBy(asc(tierRows.order)),
-  ])
+function selectPublicTierList() {
+  return db
+    .select({
+      id: tierTemplates.id,
+      slug: tierTemplates.slug,
+      title: tierTemplates.title,
+      description: tierTemplates.description,
+      category: tierTemplates.category,
+      creatorName: user.name,
+      coverImageUrl: tierTemplates.coverImageUrl,
+      sidebarItems: tierTemplates.sidebarItems,
+      createdAt: tierTemplates.createdAt,
+      creatorId: tierTemplates.creatorId,
+      likeCount: likeCountExpr,
+    })
+    .from(tierTemplates)
+    .leftJoin(user, eq(tierTemplates.creatorId, user.id))
+}
 
+function toPublicTierListDetail(
+  tpl: Awaited<ReturnType<typeof selectPublicTierList>>[number] | undefined,
+  rows: (typeof tierRows.$inferSelect)[]
+): TierListDetail | null {
   if (!tpl) return null
 
   return {
@@ -448,6 +443,22 @@ export async function getPublicTierListById(
   }
 }
 
+export async function getPublicTierListById(
+  id: string
+): Promise<TierListDetail | null> {
+  const [[tpl], rows] = await Promise.all([
+    selectPublicTierList().where(
+      and(eq(tierTemplates.id, id), eq(tierTemplates.isPublic, true))
+    ),
+    db
+      .select()
+      .from(tierRows)
+      .where(eq(tierRows.templateId, id))
+      .orderBy(asc(tierRows.order)),
+  ])
+  return toPublicTierListDetail(tpl, rows)
+}
+
 export async function getPublicTierListBySlug(
   slug: string
 ): Promise<TierListDetail | null> {
@@ -457,24 +468,7 @@ export async function getPublicTierListBySlug(
   )
   // Rows are resolved through a slug subquery so both queries run in parallel.
   const [[tpl], rows] = await Promise.all([
-    db
-      .select({
-        id: tierTemplates.id,
-        slug: tierTemplates.slug,
-        title: tierTemplates.title,
-        description: tierTemplates.description,
-        category: tierTemplates.category,
-        creatorName: user.name,
-        coverImageUrl: tierTemplates.coverImageUrl,
-        sidebarItems: tierTemplates.sidebarItems,
-        createdAt: tierTemplates.createdAt,
-        creatorId: tierTemplates.creatorId,
-        likeCount: likeCountExpr,
-      })
-      .from(tierTemplates)
-      .leftJoin(user, eq(tierTemplates.creatorId, user.id))
-      .where(isPublicSlug)
-      .limit(1),
+    selectPublicTierList().where(isPublicSlug).limit(1),
     db
       .select()
       .from(tierRows)
@@ -490,28 +484,7 @@ export async function getPublicTierListBySlug(
       .orderBy(asc(tierRows.order)),
   ])
 
-  if (!tpl) return null
-
-  return {
-    id: tpl.id,
-    slug: tpl.slug,
-    title: tpl.title,
-    description: tpl.description,
-    category: tpl.category,
-    creatorName: tpl.creatorName ?? null,
-    coverImageUrl: tpl.coverImageUrl ?? null,
-    sidebarItems: tpl.sidebarItems,
-    createdAt: tpl.createdAt,
-    creatorId: tpl.creatorId ?? null,
-    likeCount: tpl.likeCount ?? 0,
-    rows: rows.map((r) => ({
-      id: r.id,
-      label: r.label,
-      color: r.color,
-      order: r.order,
-      items: r.items ?? [],
-    })),
-  }
+  return toPublicTierListDetail(tpl, rows)
 }
 
 // Shared by the public page and its OG image; toggle-like and list mutations

@@ -28,6 +28,7 @@ import { updateTierListStructureAction } from '../../[id]/edit/actions'
 import { PageHeader } from '@/components/page-header'
 import type { UserCategoryPreset } from '@/lib/queries/user-category-presets'
 import { useUnsavedChangesGuard } from '@/lib/hooks/use-unsaved-changes-guard'
+import { isEditableTarget } from '@/lib/utils/is-editable-target'
 
 // Only needed once files are picked, pasted or dropped.
 const ImageLabelModal = dynamic(
@@ -42,16 +43,6 @@ type TierListCreatorProps = {
   | { initialData: TierListDetailSeed; editId: string }
   | { initialData?: never; editId?: never }
 )
-
-function isEditableTarget(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) return false
-  return (
-    target.isContentEditable ||
-    target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.tagName === 'SELECT'
-  )
-}
 
 export function TierListCreator({
   categoryPresets,

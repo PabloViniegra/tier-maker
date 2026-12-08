@@ -1,13 +1,10 @@
 import { Suspense, ViewTransition } from 'react'
 import type { Metadata } from 'next'
-import { getSession } from '@/lib/session'
+import { PAGE_SIZE } from '@/lib/explore-params'
 import {
-  getPublicTierLists,
-  getDistinctPublicCategories,
-} from '@/lib/queries/tier-templates'
-
-import { PAGE_SIZE, toSort } from '@/lib/explore-params'
-import { getUserLikedTemplateIds } from '@/lib/queries/tier-likes'
+  loadExplorePage,
+  type ExploreSearchParams,
+} from '@/lib/queries/explore-page'
 import { FadeUp } from '@/components/ui/fade-up'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ExploreHeader } from './_components/explore-header'
@@ -38,35 +35,13 @@ export const metadata: Metadata = {
 }
 
 type Props = {
-  searchParams: Promise<{
-    q?: string
-    category?: string
-    sort?: string
-    page?: string
-  }>
+  searchParams: Promise<ExploreSearchParams>
 }
 
 export default async function ExplorePage({ searchParams }: Props) {
-  const sp = await searchParams
-  const q = sp.q ?? ''
-  const category = sp.category ?? ''
-  const sort = toSort(sp.sort)
-  const rawPage = parseInt(sp.page ?? '1', 10)
-  const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1
-
-  const [session, { items, total }, categories] = await Promise.all([
-    getSession(),
-    getPublicTierLists({ q, category, sort, page, pageSize: PAGE_SIZE }),
-    getDistinctPublicCategories(),
-  ])
-
-  const userId = session?.user.id ?? null
-  const likedIds = userId
-    ? await getUserLikedTemplateIds(
-        userId,
-        items.map((i) => i.id)
-      )
-    : []
+  const { filters, session, items, total, categories, userId, likedIds } =
+    await loadExplorePage(await searchParams)
+  const { q, category, sort, page } = filters
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
