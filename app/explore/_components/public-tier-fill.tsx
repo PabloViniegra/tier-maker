@@ -1,13 +1,16 @@
 'use client'
 
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useRef, useState } from 'react'
 import { useHydrated } from '@/lib/hooks/use-hydrated'
 import { DragDropContext } from '@hello-pangea/dnd'
 import { ArrowLeft, RotateCcw, Undo2 } from 'lucide-react'
 import Link from 'next/link'
+import { DRAG_HANDLE_INSTRUCTIONS } from '@/lib/hooks/tier-dnd-constants'
 import { useTierDnd } from '@/lib/hooks/use-tier-dnd'
 import { TierBoard } from '@/app/dashboard/tier-lists/new/_components/tier-board'
 import { ItemBankStrip } from '@/app/dashboard/tier-lists/[id]/_components/item-bank-strip'
+import { FillLayout } from '@/app/dashboard/tier-lists/[id]/_components/fill-layout'
+import { MoveItemMenu } from '@/app/dashboard/tier-lists/[id]/_components/move-item-menu'
 import { ExportButton } from '@/app/dashboard/tier-lists/[id]/_components/export-button'
 import { ActionTooltip } from '@/components/action-tooltip'
 import { LikeButton } from '@/components/like-button'
@@ -20,7 +23,7 @@ import {
   useTierFillPersistence,
   type TierFillPersistenceStatus,
 } from '@/lib/hooks/use-tier-fill-persistence'
-import { useConsentStore } from '@/lib/stores/consent'
+import { useConsentPending } from '@/lib/hooks/use-consent-pending'
 import { PublicTierBoard } from './public-tier-board'
 import type { TierListDetailSeed } from '@/lib/stores/tier-editor'
 import type { PublicTierRowData } from './public-tier-row'
@@ -40,22 +43,10 @@ type Props = {
   }
 }
 
-const getConsentSnapshot = () => useConsentStore.getState().status
-const getPendingConsentSnapshot = () => 'pending' as const
-
-function deriveRowsForPersistence(
-  data: TierListDetailSeed
-): PublicTierRowData[] {
-  return data.rows.map((r) => ({
-    id: r.id,
-    label: r.label,
-    color: r.color,
-    order: r.order,
-    items: r.items.map((item) => ({
-      url: item.url ?? '',
-      label: item.label,
-    })),
-  }))
+// The creator's placements stay out: visitors rank the items themselves, and
+// mergeTierFill empties the rows as soon as the store loads.
+function deriveEmptyRows(data: TierListDetailSeed): PublicTierRowData[] {
+  return data.rows.map((r) => ({ ...r, items: [] }))
 }
 
 function persistenceLabel(status: TierFillPersistenceStatus) {
@@ -92,17 +83,22 @@ export function PublicTierFill({
     data
   )
 
-  const { announcement, canUndo, clearHistory, onDragEnd, undoLastMove } =
-    useTierDnd()
-  const consentStatus = useSyncExternalStore(
-    useConsentStore.subscribe,
-    getConsentSnapshot,
-    getPendingConsentSnapshot
-  )
+  const {
+    announcement,
+    canUndo,
+    clearHistory,
+    closeMoveMenu,
+    moveItemTo,
+    moveMenu,
+    onDragEnd,
+    openMoveMenu,
+    undoLastMove,
+  } = useTierDnd()
+  const consentPending = useConsentPending()
   const [resetting, setResetting] = useState(false)
 
   // Derive static props once — used for the non-hydrated phase only.
-  const rows: PublicTierRowData[] = deriveRowsForPersistence(data)
+  const rows: PublicTierRowData[] = deriveEmptyRows(data)
   const sidebarItems = data.sidebarItems.map((item) => ({
     url: item.url ?? '',
     label: item.label,
@@ -113,10 +109,10 @@ export function PublicTierFill({
     <div
       className={cn(
         'flex h-full min-h-0 flex-1 flex-col',
-        consentStatus === 'pending' && 'pb-28 sm:pb-20'
+        consentPending && 'pb-28 sm:pb-20'
       )}
     >
-      <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background/90 px-3 py-2 backdrop-blur-sm sm:px-4">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background/90 px-3 py-2 backdrop-blur-sm sm:px-4 lg:px-6">
         <div className="flex min-w-0 flex-1 basis-full items-start gap-2 sm:basis-auto sm:items-center">
           <Link
             href={backHref}
@@ -247,7 +243,7 @@ export function PublicTierFill({
       {isInteractive ? (
         <DragDropContext
           onDragEnd={onDragEnd}
-          dragHandleUsageInstructions="To move an item, press Space, use the arrow keys, then press Space to place it. Press Escape to cancel."
+          dragHandleUsageInstructions={DRAG_HANDLE_INSTRUCTIONS}
         >
           <div
             role="status"
@@ -257,12 +253,25 @@ export function PublicTierFill({
           >
             {announcement}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
-            <TierBoard rowMinHeight="24" boardRef={boardRef} mode="fill" />
-          </div>
-          <div className="shrink-0">
-            <ItemBankStrip showInstructions />
-          </div>
+          <FillLayout
+            board={
+              <TierBoard
+                rowMinHeight="24"
+                boardRef={boardRef}
+                mode="fill"
+                onReturnToBank={(itemId) => moveItemTo(itemId, null)}
+                onOpenMoveMenu={openMoveMenu}
+              />
+            }
+            bank={
+              <ItemBankStrip showInstructions onOpenMoveMenu={openMoveMenu} />
+            }
+          />
+          <MoveItemMenu
+            menu={moveMenu}
+            onClose={closeMoveMenu}
+            onMove={moveItemTo}
+          />
         </DragDropContext>
       ) : (
         <PublicTierBoard

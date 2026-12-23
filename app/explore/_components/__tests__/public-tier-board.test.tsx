@@ -51,15 +51,15 @@ describe('PublicTierBoard', () => {
 
   it('wraps bank items instead of scrolling sideways', () => {
     render(<PublicTierBoard rows={mockRows} sidebarItems={mockSidebarItems} />)
-    const list = screen.getByText(/items to place/i).parentElement
-      ?.nextElementSibling
+    const list =
+      screen.getByText(/items to place/i).parentElement?.nextElementSibling
     expect(list).toHaveClass('flex-wrap')
     expect(list).not.toHaveClass('overflow-x-auto')
   })
 
   it('shows an empty-state placeholder for empty rows', () => {
     render(<PublicTierBoard rows={mockRows} sidebarItems={mockSidebarItems} />)
-    expect(screen.getByText('Empty tier')).toBeInTheDocument()
+    expect(screen.getByText('Drop items here')).toBeInTheDocument()
   })
 
   it('renders "All items placed" when sidebar is empty', () => {

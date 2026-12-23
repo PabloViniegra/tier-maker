@@ -11,3 +11,15 @@ if (!('ViewTransition' in React)) {
     value: ({ children }: { children: React.ReactNode }) => children,
   })
 }
+
+// jsdom has no matchMedia. Tests run as the narrow layout unless they override it.
+if ('window' in globalThis) {
+  window.matchMedia ??= (query) =>
+    Object.assign(new EventTarget(), {
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+    })
+}

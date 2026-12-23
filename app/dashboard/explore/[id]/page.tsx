@@ -39,31 +39,33 @@ export default async function DashboardExploreTierFillPage({ params }: Props) {
   const isOwner = userId !== null && data.creatorId === userId
 
   return (
-    <PublicTierFill
-      tierId={id}
-      userId={userId}
-      backHref="/dashboard/explore"
-      shareUrl={`/explore/${data.slug}`}
-      creatorHref={data.creatorId ? `/u/${data.creatorId}` : undefined}
-      like={
-        isOwner
-          ? undefined
-          : {
-              templateId: data.id,
-              initialCount: data.likeCount,
-              initialIsLiked: isLiked,
-              isAuthenticated: !!session,
-            }
-      }
-      data={{
-        title: data.title,
-        description: data.description,
-        category: data.category,
-        creatorName: data.creatorName,
-        coverImageUrl: data.coverImageUrl,
-        sidebarItems: data.sidebarItems,
-        rows: data.rows,
-      }}
-    />
+    <div className="h-[calc(100dvh-3rem)] md:h-dvh">
+      <PublicTierFill
+        tierId={id}
+        userId={userId}
+        backHref="/dashboard/explore"
+        shareUrl={`/explore/${data.slug}`}
+        creatorHref={data.creatorId ? `/u/${data.creatorId}` : undefined}
+        like={
+          isOwner
+            ? undefined
+            : {
+                templateId: data.id,
+                initialCount: data.likeCount,
+                initialIsLiked: isLiked,
+                isAuthenticated: !!session,
+              }
+        }
+        data={{
+          title: data.title,
+          description: data.description,
+          category: data.category,
+          creatorName: data.creatorName,
+          coverImageUrl: data.coverImageUrl,
+          sidebarItems: data.sidebarItems,
+          rows: data.rows,
+        }}
+      />
+    </div>
   )
 }

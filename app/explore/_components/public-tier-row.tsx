@@ -17,7 +17,8 @@ type PublicTierRowProps = {
 const CHIP_HEIGHT = '24'
 
 export function PublicTierRow({ row }: PublicTierRowProps) {
-  const chipCls = CHIP_HEIGHT === '24' ? 'h-24 w-24' : 'h-16 w-20'
+  const chipCls =
+    CHIP_HEIGHT === '24' ? 'min-h-24 w-20 sm:w-24' : 'min-h-16 w-20'
   const rowHeightCls = CHIP_HEIGHT === '24' ? 'min-h-24' : 'min-h-16'
 
   return (
@@ -52,7 +53,7 @@ export function PublicTierRow({ row }: PublicTierRowProps) {
         data-testid="tier-row-droppable"
       >
         {row.items.length === 0 && (
-          <span className="text-xs text-muted-foreground">Empty tier</span>
+          <span className="text-xs text-muted-foreground">Drop items here</span>
         )}
         {row.items.map((item) => (
           <PublicTierItem key={item.url} url={item.url} label={item.label} />

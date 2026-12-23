@@ -10,12 +10,17 @@ import {
   hasPendingUploads,
   serializeEditorState,
 } from '@/lib/stores/tier-editor'
+import { useConsentPending } from '@/lib/hooks/use-consent-pending'
+import { DRAG_HANDLE_INSTRUCTIONS } from '@/lib/hooks/tier-dnd-constants'
 import { useTierDnd } from '@/lib/hooks/use-tier-dnd'
+import { cn } from '@/lib/utils'
 import { createSerializedSaver } from '@/lib/utils/serialized-save'
 import { TierBoard } from '@/app/dashboard/tier-lists/new/_components/tier-board'
 import { tierBoardTransitionName } from '@/lib/utils/view-transitions'
 import { updateTierListAction } from '../actions'
+import { FillLayout } from './fill-layout'
 import { ItemBankStrip } from './item-bank-strip'
+import { MoveItemMenu } from './move-item-menu'
 import { SaveIndicator, type SaveState } from './save-indicator'
 import { ExportButton } from './export-button'
 import { PageHeader } from '@/components/page-header'
@@ -101,10 +106,23 @@ export function TierListEditor({ id, data }: Props) {
     }
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const { onDragEnd } = useTierDnd()
+  const {
+    announcement,
+    closeMoveMenu,
+    moveItemTo,
+    moveMenu,
+    onDragEnd,
+    openMoveMenu,
+  } = useTierDnd()
+  const consentPending = useConsentPending()
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] flex-col">
+    <div
+      className={cn(
+        'flex h-[calc(100dvh-3rem)] flex-col md:h-dvh',
+        consentPending && 'pb-28 sm:pb-20'
+      )}
+    >
       <PageHeader
         backHref="/dashboard/tier-lists"
         title={data.title}
@@ -115,22 +133,38 @@ export function TierListEditor({ id, data }: Props) {
       </PageHeader>
 
       {/* Single DragDropContext wraps both board and bank */}
-      <DragDropContext onDragEnd={onDragEnd}>
-        {/* Board — scrollable */}
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          <ViewTransition
-            name={tierBoardTransitionName(id)}
-            share="board-morph"
-            default="none"
-          >
-            <TierBoard rowMinHeight="24" boardRef={boardRef} mode="fill" />
-          </ViewTransition>
+      <DragDropContext
+        onDragEnd={onDragEnd}
+        dragHandleUsageInstructions={DRAG_HANDLE_INSTRUCTIONS}
+      >
+        <div role="status" aria-live="polite" className="sr-only">
+          {announcement}
         </div>
-
-        {/* Item bank — pinned at bottom */}
-        <div className="shrink-0">
-          <ItemBankStrip />
-        </div>
+        <FillLayout
+          board={
+            <ViewTransition
+              name={tierBoardTransitionName(id)}
+              share="board-morph"
+              default="none"
+            >
+              <TierBoard
+                rowMinHeight="24"
+                boardRef={boardRef}
+                mode="fill"
+                onReturnToBank={(itemId) => moveItemTo(itemId, null)}
+                onOpenMoveMenu={openMoveMenu}
+              />
+            </ViewTransition>
+          }
+          bank={
+            <ItemBankStrip showInstructions onOpenMoveMenu={openMoveMenu} />
+          }
+        />
+        <MoveItemMenu
+          menu={moveMenu}
+          onClose={closeMoveMenu}
+          onMove={moveItemTo}
+        />
       </DragDropContext>
     </div>
   )

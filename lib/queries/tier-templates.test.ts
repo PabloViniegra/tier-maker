@@ -447,6 +447,20 @@ describe('getTierListById', () => {
     creatorId: 'user-1',
   }
 
+  it('leaves items already placed in a row out of the bank', async () => {
+    const placed = { url: 'https://blob/placed.png', label: 'Placed' }
+    const unplaced = { url: 'https://blob/unplaced.png', label: 'Unplaced' }
+    mockTemplate({ ...baseTpl, sidebarItems: [unplaced, placed] })
+    mockRows([
+      { id: 'row-s', label: 'S', color: '#ff0', order: 0, items: [placed] },
+    ])
+
+    const result = await getTierListById('tpl-1', 'user-1')
+
+    expect(result?.sidebarItems).toEqual([unplaced])
+    expect(result?.rows[0].items).toEqual([placed])
+  })
+
   it('returns full detail with ordered rows when id and userId match', async () => {
     mockTemplate(baseTpl)
     mockRows([

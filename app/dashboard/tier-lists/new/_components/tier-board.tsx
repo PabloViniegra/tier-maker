@@ -6,7 +6,10 @@ import { Droppable, Draggable } from '@hello-pangea/dnd'
 import { motion } from 'motion/react'
 import { X, Loader2, Plus, Palette } from 'lucide-react'
 import { useTierEditor } from '@/lib/stores/tier-editor'
-import { droppableIdForRow } from '@/lib/hooks/tier-dnd-constants'
+import {
+  droppableIdForRow,
+  findDragHandle,
+} from '@/lib/hooks/tier-dnd-constants'
 import { cn } from '@/lib/utils'
 import { rankLabelSizeClass, rankLabelTextColor } from '@/lib/utils/rank-label'
 import {
@@ -77,7 +80,7 @@ function TierRowChip({
     setEditing(false)
   }
 
-  const chipCls = height === '24' ? 'h-24 w-24' : 'h-20 w-20'
+  const chipCls = height === '24' ? 'min-h-24 w-20 sm:w-24' : 'min-h-20 w-20'
   const chipClassName = cn(
     'group/chip relative flex shrink-0 items-center justify-center rounded font-heading text-sm font-bold text-white',
     chipCls
@@ -184,12 +187,16 @@ type TierBoardProps = {
   rowMinHeight?: '20' | '24'
   boardRef?: React.RefObject<HTMLElement | null>
   mode?: 'structure' | 'fill'
+  onReturnToBank?: (itemId: string) => void
+  onOpenMoveMenu?: (itemId: string) => void
 }
 
 export function TierBoard({
   rowMinHeight = '20',
   boardRef,
   mode = 'structure',
+  onReturnToBank,
+  onOpenMoveMenu,
 }: TierBoardProps) {
   const rows = useTierEditor((s) => s.rows)
   const removeItem = useTierEditor((s) => s.removeItem)
@@ -277,6 +284,31 @@ export function TierBoard({
                             'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none'
                           )}
                           data-testid="row-item"
+                          aria-haspopup={onOpenMoveMenu && 'menu'}
+                          onClick={() => onOpenMoveMenu?.(item.id)}
+                          onKeyDown={(event) => {
+                            if (
+                              onOpenMoveMenu &&
+                              event.key === 'Enter' &&
+                              !dragSnapshot.isDragging
+                            ) {
+                              event.preventDefault()
+                              onOpenMoveMenu(item.id)
+                              return
+                            }
+                            if (
+                              !onReturnToBank ||
+                              dragSnapshot.isDragging ||
+                              (event.key !== 'Delete' &&
+                                event.key !== 'Backspace')
+                            )
+                              return
+                            event.preventDefault()
+                            onReturnToBank(item.id)
+                            requestAnimationFrame(() =>
+                              findDragHandle(item.id)?.focus()
+                            )
+                          }}
                         >
                           <motion.div
                             initial="rest"

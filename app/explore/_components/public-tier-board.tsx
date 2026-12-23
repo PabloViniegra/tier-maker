@@ -1,3 +1,4 @@
+import { FillLayout } from '@/app/dashboard/tier-lists/[id]/_components/fill-layout'
 import { PublicTierRow } from './public-tier-row'
 import { PublicItemBankStrip } from './public-item-bank-strip'
 import type { PublicTierRowData } from './public-tier-row'
@@ -14,8 +15,8 @@ export function PublicTierBoard({
   boardRef,
 }: PublicTierBoardProps) {
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+    <FillLayout
+      board={
         <section
           ref={boardRef}
           className="flex flex-col gap-1.5"
@@ -25,10 +26,8 @@ export function PublicTierBoard({
             <PublicTierRow key={row.id} row={row} />
           ))}
         </section>
-      </div>
-      <div className="shrink-0">
-        <PublicItemBankStrip items={sidebarItems} showInstructions />
-      </div>
-    </div>
+      }
+      bank={<PublicItemBankStrip items={sidebarItems} showInstructions />}
+    />
   )
 }

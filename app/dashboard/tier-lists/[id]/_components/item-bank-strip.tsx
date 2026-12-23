@@ -5,6 +5,7 @@ import { motion } from 'motion/react'
 import { X, Loader2 } from 'lucide-react'
 import { useTierEditor } from '@/lib/stores/tier-editor'
 import { BANK_DROPPABLE } from '@/lib/hooks/tier-dnd-constants'
+import { useSideBank } from '@/lib/hooks/use-side-bank'
 import { dragActiveVariants, hoverRevealVariants } from '@/lib/motion-variants'
 import { cn } from '@/lib/utils'
 import {
@@ -17,37 +18,48 @@ import {
 export function ItemBankStrip({
   mode = 'fill',
   showInstructions = false,
+  onOpenMoveMenu,
 }: {
   mode?: 'structure' | 'fill'
   showInstructions?: boolean
+  onOpenMoveMenu?: (itemId: string) => void
 }) {
   const bankItems = useTierEditor((s) => s.bankItems)
   const removeItem = useTierEditor((s) => s.removeItem)
   const canRemove = mode === 'structure'
+  const isSideBank = useSideBank()
 
   return (
     <div
       suppressHydrationWarning
-      className="border-t-2 border-border bg-surface shadow-[0_-4px_16px_oklch(0_0_0/0.07)]"
+      className="flex flex-col border-t border-border bg-surface lg:h-full lg:border-t-0 lg:border-l"
     >
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 px-4 pt-2 pb-1">
-        <p className="text-xs font-medium text-muted-foreground">
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-4 pt-3 pb-2 lg:px-5 lg:pt-6 lg:pb-4">
+        <p className="text-sm font-medium text-foreground">
           {showInstructions ? 'Items to place' : 'Items'} ({bankItems.length})
         </p>
         {showInstructions && (
           <p className="text-xs text-muted-foreground">
-            Drag an item into a tier. Keyboard: focus an item, press Space, use
-            the arrow keys, then press Space to place it.
+            Drag an item into a tier, or select it to choose one.{' '}
+            <span className="hidden sm:inline">
+              Keyboard: press Enter to choose a tier, or Space and the arrow
+              keys to drag. Delete returns an item here.
+            </span>
           </p>
         )}
       </div>
-      <Droppable droppableId={BANK_DROPPABLE} direction="horizontal">
+      {/* The library only moves an item to another list across the list's axis,
+          so a bank beside the tiers must be vertical for the keyboard to leave it. */}
+      <Droppable
+        droppableId={BANK_DROPPABLE}
+        direction={isSideBank ? 'vertical' : 'horizontal'}
+      >
         {(provided, snapshot) => (
           <div
             ref={provided.innerRef}
             {...provided.droppableProps}
             className={cn(
-              'flex min-h-24 max-h-44 flex-wrap content-start items-center gap-2 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-1 pb-3 transition-colors sm:max-h-52',
+              'flex max-h-44 min-h-24 flex-wrap content-start items-center gap-2 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-1 pb-4 transition-colors sm:max-h-52 lg:max-h-none lg:min-h-0 lg:flex-1 lg:px-5 lg:pb-6',
               snapshot.isDraggingOver && 'bg-primary/5'
             )}
           >
@@ -69,6 +81,18 @@ export function ItemBankStrip({
                       ref={dragProvided.innerRef}
                       {...dragProvided.draggableProps}
                       {...dragProvided.dragHandleProps}
+                      aria-haspopup={onOpenMoveMenu && 'menu'}
+                      onClick={() => onOpenMoveMenu?.(item.id)}
+                      onKeyDown={(event) => {
+                        if (
+                          !onOpenMoveMenu ||
+                          event.key !== 'Enter' ||
+                          dragSnapshot.isDragging
+                        )
+                          return
+                        event.preventDefault()
+                        onOpenMoveMenu(item.id)
+                      }}
                       className="group/item relative h-20 w-20 shrink-0 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none"
                     >
                       <motion.div

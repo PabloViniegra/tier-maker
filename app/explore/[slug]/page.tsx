@@ -70,8 +70,12 @@ export default async function PublicTierFillPage({ params }: Props) {
 
   return (
     <div className="flex h-dvh flex-col bg-background">
-      <ExploreHeader isLoggedIn={!!session} isDetail />
-      {!session && <AnonymousCTABanner />}
+      <ExploreHeader
+        isLoggedIn={!!session}
+        isDetail
+        fullWidth
+        notice={!session && <AnonymousCTABanner />}
+      />
 
       <main
         id="main-content"

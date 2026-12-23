@@ -23,6 +23,15 @@ import { likeCountExpr } from '@/lib/queries/tier-likes'
 import type { ImageItem } from '@/lib/validators/tier-list'
 import { bucketByDay } from '@/lib/utils/stats-series'
 
+// sidebarItems stores the full catalogue, including items placed in rows.
+function unplacedItems(
+  catalogue: ImageItem[],
+  rows: { items: ImageItem[] | null }[]
+): ImageItem[] {
+  const placed = new Set(rows.flatMap((r) => (r.items ?? []).map((i) => i.url)))
+  return catalogue.filter((i) => !placed.has(i.url))
+}
+
 const sidebarItemCount = sql<number>`COALESCE(jsonb_array_length(${tierTemplates.sidebarItems}), 0)`
 
 export type TierListSummary = {
@@ -168,10 +177,7 @@ export const getProfileStats = cache(async function getProfileStats(
     db
       .select({ likes: count() })
       .from(tierLikes)
-      .innerJoin(
-        tierTemplates,
-        eq(tierLikes.templateId, tierTemplates.id)
-      )
+      .innerJoin(tierTemplates, eq(tierLikes.templateId, tierTemplates.id))
       .where(eq(tierTemplates.creatorId, userId))
       .then((rows) => rows[0]),
   ])
@@ -299,8 +305,7 @@ export async function getLatestTierBoardPreview(
         ]
       : []
   )
-  const ranked = new Set(rows.flatMap((r) => r.items.map((i) => i.url)))
-  const bank = (first.sidebarItems ?? []).filter((i) => !ranked.has(i.url))
+  const bank = unplacedItems(first.sidebarItems ?? [], rows)
 
   return {
     templateId: first.templateId,
@@ -572,7 +577,12 @@ export const getPublicTierLists = unstable_cache(
           items: tierRows.items,
         })
         .from(tierRows)
-        .where(inArray(tierRows.templateId, rows.map((r) => r.id)))
+        .where(
+          inArray(
+            tierRows.templateId,
+            rows.map((r) => r.id)
+          )
+        )
         .orderBy(asc(tierRows.order))
 
       for (const tr of tierRowData) {
@@ -642,7 +652,7 @@ export async function getTierListById(
     category: tpl.category,
     coverImageUrl: tpl.coverImageUrl ?? null,
     isPublic: tpl.isPublic,
-    sidebarItems: tpl.sidebarItems,
+    sidebarItems: unplacedItems(tpl.sidebarItems, rows),
     createdAt: tpl.createdAt,
     creatorId: tpl.creatorId ?? null,
     likeCount: 0,

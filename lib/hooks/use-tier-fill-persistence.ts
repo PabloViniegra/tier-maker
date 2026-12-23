@@ -92,7 +92,11 @@ export function useTierFillPersistence(
         setStatus(draft ? 'saved' : 'ready')
       } catch {
         if (cancelled) return
-        useTierEditor.getState().initFromDb(seedRef.current)
+        const current = seedRef.current
+        useTierEditor.setState({
+          metadata: editorMetadataFromSeed(current),
+          ...mergeTierFill(current, null),
+        })
         setStatus('error')
       } finally {
         seeded = true

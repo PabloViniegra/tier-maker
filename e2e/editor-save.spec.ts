@@ -41,4 +41,7 @@ test('owners can move an item and recover the saved placement', async ({
       name: E2E_ITEM_LABEL,
     })
   ).toBeVisible()
+  await expect(page.getByRole('button', { name: E2E_ITEM_LABEL })).toHaveCount(
+    1
+  )
 })

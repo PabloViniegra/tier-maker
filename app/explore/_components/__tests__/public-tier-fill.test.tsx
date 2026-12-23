@@ -3,6 +3,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import userEvent from '@testing-library/user-event'
 import { useTierEditor } from '@/lib/stores/tier-editor'
+import * as dndConstants from '@/lib/hooks/tier-dnd-constants'
 import { PublicTierFill } from '../public-tier-fill'
 
 const mockData = {
@@ -160,7 +161,42 @@ describe('PublicTierFill', () => {
     await user.click(screen.getByRole('button', { name: /reset tier list/i }))
 
     expect(window.confirm).toHaveBeenCalled()
-    expect(useTierEditor.getState().rows[0].items).toHaveLength(2)
+    expect(useTierEditor.getState().rows[0].items).toHaveLength(1)
+  })
+
+  it("never shows the creator's placements, before or after loading", async () => {
+    const html = renderToString(
+      <PublicTierFill tierId="test-id" data={mockData} />
+    )
+    expect(html).toContain('Test Item')
+    expect(html).not.toContain('Row Item')
+
+    await renderPublicTierFill()
+    expect(screen.queryByAltText('Row Item')).not.toBeInTheDocument()
+  })
+
+  it('places an item and returns it from the menu without dragging', async () => {
+    const user = userEvent.setup()
+    // The dnd mock renders no drag handle attributes, which the menu anchors to.
+    vi.spyOn(dndConstants, 'findDragHandle').mockImplementation(() =>
+      screen.getByAltText('Test Item').closest<HTMLElement>('.group\\/item')
+    )
+    await renderPublicTierFill()
+
+    await user.click(screen.getByAltText('Test Item'))
+    await user.click(await screen.findByRole('menuitem', { name: /s tier/i }))
+    expect(useTierEditor.getState().rows[0].items).toHaveLength(1)
+    expect(screen.getByText('Moved Test Item to S.')).toBeInTheDocument()
+
+    await user.click(screen.getByAltText('Test Item'))
+    expect(
+      screen.queryByRole('menuitem', { name: /s tier/i })
+    ).not.toBeInTheDocument()
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Items to place' })
+    )
+    expect(useTierEditor.getState().rows[0].items).toHaveLength(0)
+    expect(useTierEditor.getState().bankItems).toHaveLength(1)
   })
 
   it('renders on the server without browser-only APIs', () => {
