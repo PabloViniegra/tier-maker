@@ -37,13 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'article',
       title: `${data.title} — Tier Maker`,
       description,
-      images: ['/opengraph-image'],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${data.title} — Tier Maker`,
       description,
-      images: ['/opengraph-image'],
     },
   }
 }

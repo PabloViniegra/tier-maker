@@ -10,7 +10,7 @@ colors:
   overlay: '#2E2E2E'
   foreground: '#E6E6E6'
   muted: '#313131'
-  muted-fg: '#9C9C9C'
+  muted-fg: '#9E9E9E'
   border: '#333333'
   destructive: '#DC4A2A'
   on-destructive: '#FAFAFA'
@@ -152,6 +152,10 @@ neutral dark ramp for everything else.
   is `oklch(0.62 0.22 250)` (display-P3 gamut); `#2E62D4` is the
   closest sRGB approximation. Never use it decoratively.
 - **On-primary (`#FAFAFA`):** White text on primary backgrounds.
+- **Primary-text (`#7DAAFD`, light `#1E59CD`):** The primary for text and
+  icons on a surface: links, the active nav item, selected options. `primary`
+  itself is a fill and misses 4.5:1 on dark surfaces. Tailwind class:
+  `text-primary-text`.
 - **Background (`#1A1A1A`):** The base canvas. Near-black, not pure black
   — preserves depth headroom below.
 - **Surface (`#242424`):** Cards, panels, sidebars. Elevated one step
@@ -163,7 +167,7 @@ neutral dark ramp for everything else.
 - **Muted (`#313131`):** Secondary backgrounds — hover states, tags,
   secondary buttons. Also functions as a subtle lift on interactive
   elements.
-- **Muted-fg (`#8A8A8A`):** De-emphasised text — metadata, captions,
+- **Muted-fg (`#9E9E9E`):** De-emphasised text — metadata, captions,
   placeholder text.
 - **Border (`#333333`):** Structural separation. In CSS this is
   `oklch(1 0 0 / 12%)` (12% white opacity on dark), which composites
@@ -184,7 +188,9 @@ Two typefaces. No exceptions.
 
 - **Cal Sans** — display headings (`h1`–`h6`). Purpose-built for
   headlines: geometric, confident, legible at large sizes. Loaded via
-  `@fontsource/cal-sans`.
+  `@fontsource/cal-sans`, which ships a single weight: the 600 below is
+  nominal, and `font-synthesis-weight: none` stops browsers from faking a
+  bold that fuses letters. Headings add 0.02em tracking.
 - **Geist** — all body copy, UI labels, inputs, buttons. Neutral,
   legible, optimized for dense interfaces. Loaded via `next/font/google`.
 - **Geist Mono** — code, keyboard shortcuts, monospace contexts.
@@ -276,8 +282,8 @@ All button variants use the same height (32px default) and font style
   adds a faint destructive tint. Never use a solid red button.
 
 **Focus ring:** All buttons show a 2px solid primary ring on
-`focus-visible`. No offset. The ring is the same electric blue as the
-primary color.
+`focus-visible`. No offset. In dark mode the ring uses a lighter step of
+the same blue (`--ring`) so it keeps 3:1 contrast on raised surfaces.
 
 **Hover:** Ghost and outline buttons lift to `muted` background
 (+lightness step). Primary buttons drop to 80% primary opacity on hover. No
@@ -302,9 +308,14 @@ padding, `shadow-overlay`. Thin `border` border.
 
 ### Badge / Tag
 
-`muted` background, `muted-fg` text (`#9C9C9C`, 4.7:1 contrast),
+`muted` background, `muted-fg` text (`#9E9E9E`, 4.9:1 contrast),
 `rounded.sm`, tight padding (2px 6px). For status indicators and
 metadata labels only.
+
+### Tier label
+
+Tier colors are user-chosen, so label text switches between black and
+white by the color's relative luminance (`rankLabelTextColor`).
 
 ## Do's and Don'ts
 

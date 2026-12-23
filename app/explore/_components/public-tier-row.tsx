@@ -1,5 +1,6 @@
 import { PublicTierItem } from './public-tier-item'
 import { cn } from '@/lib/utils'
+import { rankLabelSizeClass, rankLabelTextColor } from '@/lib/utils/rank-label'
 
 export type PublicTierRowData = {
   id: string
@@ -27,9 +28,17 @@ export function PublicTierRow({ row }: PublicTierRowProps) {
           'flex shrink-0 items-center justify-center rounded font-heading text-sm font-bold text-white',
           chipCls
         )}
-        style={{ background: row.color }}
+        style={{
+          background: row.color,
+          color: rankLabelTextColor(row.color),
+        }}
       >
-        <span className="line-clamp-2 px-1 text-center text-xs leading-tight break-words select-none">
+        <span
+          className={cn(
+            'line-clamp-3 px-1 text-center break-words select-none',
+            rankLabelSizeClass(row.label)
+          )}
+        >
           {row.label}
         </span>
       </div>

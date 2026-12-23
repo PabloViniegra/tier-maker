@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
-import { LegalSections } from '@/components/legal/legal-sections'
+import { LegalPage } from '@/components/legal/legal-page'
 import { termsSections } from '@/lib/legal/content'
-import { formatLongDate, LEGAL_UPDATED_AT } from '@/lib/utils/format-date'
 
 export const metadata: Metadata = {
   title: 'Terms of Service — Tier Maker',
@@ -16,19 +15,5 @@ export const metadata: Metadata = {
 }
 
 export default function TermsPage() {
-  return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto max-w-3xl px-4 py-12"
-    >
-      <h1 className="mb-1 font-heading text-2xl font-bold text-foreground">
-        Terms of Service
-      </h1>
-      <p className="mb-8 text-sm text-muted-foreground">
-        Last updated {formatLongDate(LEGAL_UPDATED_AT)}.
-      </p>
-      <LegalSections sections={termsSections} />
-    </main>
-  )
+  return <LegalPage title="Terms of Service" sections={termsSections} />
 }

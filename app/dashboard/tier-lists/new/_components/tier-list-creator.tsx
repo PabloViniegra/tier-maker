@@ -293,7 +293,7 @@ function PageDropOverlay() {
         <Plus
           size={28}
           strokeWidth={1.5}
-          className="text-primary"
+          className="text-primary-text"
           aria-hidden="true"
         />
         <p className="font-heading text-base">Drop images to upload</p>

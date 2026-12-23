@@ -6,6 +6,8 @@ import { Download, Loader2 } from 'lucide-react'
 import { ActionTooltip } from '@/components/action-tooltip'
 import { Button } from '@/components/ui/button'
 
+const EXPORT_PADDING = 20
+
 // Resolved at export time from the live document so dark/light mode is respected.
 function resolvedBg(): string {
   return (
@@ -13,6 +15,21 @@ function resolvedBg(): string {
       .getPropertyValue('--background')
       .trim() || '#0d0d0d'
   )
+}
+
+export function exportOptions(board: HTMLElement) {
+  return {
+    cacheBust: true,
+    pixelRatio: 2,
+    // html-to-image sizes the PNG to the board, so the padding needs its own room
+    width: board.offsetWidth + EXPORT_PADDING * 2,
+    height: board.offsetHeight + EXPORT_PADDING * 2,
+    backgroundColor: resolvedBg(),
+    style: {
+      borderRadius: '12px',
+      padding: `${EXPORT_PADDING}px`,
+    },
+  }
 }
 
 type Props = {
@@ -33,21 +50,14 @@ export function ExportButton({
   const [exporting, setExporting] = useState(false)
 
   async function handleExport() {
-    if (!boardRef.current || exporting) return
+    const board = boardRef.current
+    if (!board || exporting) return
     setExporting(true)
     try {
       const { toPng } = await import('html-to-image')
       // Run twice — first pass warms the image cache, second pass is clean.
-      await toPng(boardRef.current, { cacheBust: true })
-      const dataUrl = await toPng(boardRef.current, {
-        cacheBust: true,
-        pixelRatio: 2,
-        backgroundColor: resolvedBg(),
-        style: {
-          borderRadius: '12px',
-          padding: '20px',
-        },
-      })
+      await toPng(board, { cacheBust: true })
+      const dataUrl = await toPng(board, exportOptions(board))
       const link = document.createElement('a')
       link.download = `${title || 'tier-list'}.png`
       link.href = dataUrl

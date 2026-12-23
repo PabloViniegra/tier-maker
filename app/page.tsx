@@ -95,15 +95,15 @@ export default function HomePage() {
       >
         <section className="relative overflow-hidden rounded-xl border border-border bg-card">
           <HeroClip />
-          <div className="relative grid grid-cols-1 gap-8 p-7 lg:grid-cols-2 lg:items-center lg:p-10">
+          <div className="relative grid grid-cols-1 gap-8 p-5 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-10 lg:px-10 lg:py-16">
             <div className="flex flex-col justify-center">
               <FadeUp delay={0}>
-                <h1 className="font-heading text-4xl leading-[1.15] font-semibold tracking-tight text-balance text-foreground lg:text-5xl">
+                <h1 className="font-heading text-4xl leading-[1.1] font-semibold text-balance text-foreground sm:text-5xl lg:text-6xl">
                   {HEADLINE}
                 </h1>
               </FadeUp>
               <FadeUp delay={0.06}>
-                <p className="mt-3 max-w-md text-sm leading-relaxed text-pretty text-muted-foreground">
+                <p className="mt-4 max-w-md text-base leading-relaxed text-pretty text-muted-foreground">
                   {SUBHEAD}
                 </p>
               </FadeUp>
@@ -111,14 +111,15 @@ export default function HomePage() {
                 <div className="flex flex-wrap items-center gap-2.5">
                   <Link
                     href="/register"
-                    className={cn(buttonVariants({ size: 'default' }))}
+                    className={cn(buttonVariants({ size: 'lg' }), 'px-4')}
                   >
                     Get started
                   </Link>
                   <Link
                     href="/explore"
                     className={cn(
-                      buttonVariants({ variant: 'ghost', size: 'default' })
+                      buttonVariants({ variant: 'ghost', size: 'lg' }),
+                      'px-4'
                     )}
                   >
                     Browse tier lists
@@ -128,7 +129,7 @@ export default function HomePage() {
             </div>
 
             <FadeUp delay={0.18} className="w-full">
-              <div className="rounded-lg border border-border bg-surface p-4">
+              <div className="rounded-lg border border-border bg-surface p-2 sm:p-4">
                 <HeroDemo />
               </div>
             </FadeUp>
@@ -137,21 +138,25 @@ export default function HomePage() {
 
         <section
           aria-label="What you can do"
-          className="mt-10 grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-3"
+          className="mt-6 grid grid-cols-1 divide-y divide-border rounded-xl border border-border md:grid-cols-3 md:divide-x md:divide-y-0"
         >
           {FEATURES.map(({ title, body }, i) => (
-            <FadeUp key={title} delay={staggerIndex(i) * STAGGER_DELAY}>
-              <h2 className="font-heading text-sm font-semibold text-foreground">
+            <FadeUp
+              key={title}
+              delay={staggerIndex(i) * STAGGER_DELAY}
+              className="p-5 lg:p-6"
+            >
+              <h2 className="font-heading text-lg leading-snug font-semibold text-balance text-foreground">
                 {title}
               </h2>
-              <p className="mt-1 text-sm leading-relaxed text-pretty text-muted-foreground">
+              <p className="mt-1.5 text-sm leading-relaxed text-pretty text-muted-foreground">
                 {body}
               </p>
             </FadeUp>
           ))}
         </section>
 
-        <FadeUp className="mt-10 flex flex-col items-start gap-3 border-t border-border pt-6 md:flex-row md:items-center md:justify-between">
+        <FadeUp className="mt-6 flex flex-col items-start gap-3 rounded-xl border border-border bg-surface p-5 md:flex-row md:items-center md:justify-between lg:px-6">
           <p className="text-sm text-muted-foreground">
             Other people&apos;s public lists are on Explore. You can fill one in
             and export it without an account.

@@ -30,5 +30,5 @@ export function useThemeToggle() {
     }
   }, [resolvedTheme, setTheme])
 
-  return { theme: resolvedTheme, toggleTheme }
+  return { toggleTheme }
 }

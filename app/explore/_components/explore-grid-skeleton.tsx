@@ -7,25 +7,17 @@ function ExploreCardSkeleton() {
       {/* Cover image — aspect-video */}
       <Skeleton className="aspect-video w-full rounded-none" />
 
-      <div className="flex flex-col gap-3 px-4 pb-4">
-        {/* Badge row: category badge + date */}
-        <div className="flex items-center justify-between gap-2">
-          <Skeleton className="h-5 w-20 rounded-sm" />
-          <Skeleton className="h-3 w-14 rounded-sm" />
+      <div className="flex flex-col gap-3 px-4 pb-3">
+        {/* Title + creator line */}
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-5 w-4/5 rounded-sm" />
+          <Skeleton className="h-3 w-3/5 rounded-sm" />
         </div>
 
-        {/* Title line */}
-        <Skeleton className="h-4 w-4/5 rounded-sm" />
-
-        {/* Separator */}
-        <Skeleton className="h-px w-full rounded-none" />
-
-        <div className="flex items-center justify-between">
-          <div className="flex flex-col gap-0.5">
-            <Skeleton className="h-3 w-12 rounded-sm" />
-            <Skeleton className="h-2.5 w-16 rounded-sm" />
-          </div>
-          <Skeleton className="size-8 rounded-md" />
+        {/* Footer: category, item count, like */}
+        <div className="flex min-h-8 items-center justify-between">
+          <Skeleton className="h-5 w-24 rounded-sm" />
+          <Skeleton className="h-5 w-10 rounded-sm" />
         </div>
       </div>
     </div>

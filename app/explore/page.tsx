@@ -50,7 +50,7 @@ export default async function ExplorePage({ searchParams }: Props) {
       <div className="border-b border-border bg-surface">
         <div className="mx-auto w-full max-w-6xl px-4 py-6">
           <FadeUp delay={0} onMount>
-            <h1 className="font-heading text-2xl font-semibold text-balance text-foreground">
+            <h1 className="font-heading text-[2rem] leading-tight font-semibold text-balance text-foreground">
               Explore Tier Lists
             </h1>
           </FadeUp>
@@ -64,21 +64,29 @@ export default async function ExplorePage({ searchParams }: Props) {
 
           {/* Filters — FadeUp wraps Suspense so skeleton is visible during fade-in */}
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <FadeUp delay={0.12} onMount>
-              <Suspense fallback={<Skeleton className="h-9 w-full max-w-md" />}>
+            <FadeUp delay={0.12} onMount className="w-full sm:w-80">
+              <Suspense fallback={<Skeleton className="h-9 w-full" />}>
                 <ExploreSearchInput defaultValue={q} />
               </Suspense>
             </FadeUp>
-            <FadeUp delay={0.18} onMount>
-              <Suspense fallback={<Skeleton className="h-9 w-44" />}>
+            <FadeUp
+              delay={0.18}
+              onMount
+              className="min-w-38 flex-1 sm:flex-none"
+            >
+              <Suspense fallback={<Skeleton className="h-9 w-full sm:w-44" />}>
                 <ExploreCategoryFilter
                   categories={categories}
                   value={category}
                 />
               </Suspense>
             </FadeUp>
-            <FadeUp delay={0.24} onMount>
-              <Suspense fallback={<Skeleton className="h-9 w-44" />}>
+            <FadeUp
+              delay={0.24}
+              onMount
+              className="min-w-38 flex-1 sm:flex-none"
+            >
+              <Suspense fallback={<Skeleton className="h-9 w-full sm:w-44" />}>
                 <ExploreSortSelect value={sort} />
               </Suspense>
             </FadeUp>

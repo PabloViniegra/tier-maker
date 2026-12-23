@@ -125,9 +125,9 @@ export default async function PublicProfilePage({
                       <li key={category}>
                         <Badge
                           variant="secondary"
-                          className="h-5 max-w-[120px] truncate rounded-sm text-xs"
+                          className="h-5 max-w-[120px] text-xs"
                         >
-                          {category}
+                          <span className="truncate">{category}</span>
                         </Badge>
                       </li>
                     ))}

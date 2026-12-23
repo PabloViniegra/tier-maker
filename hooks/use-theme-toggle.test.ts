@@ -13,11 +13,6 @@ describe('useThemeToggle', () => {
     })
   })
 
-  it('returns current theme from resolvedTheme', () => {
-    const { result } = renderHook(() => useThemeToggle())
-    expect(result.current.theme).toBe('dark')
-  })
-
   it('toggleTheme calls setTheme with opposite of current theme', () => {
     const { result } = renderHook(() => useThemeToggle())
     act(() => result.current.toggleTheme())

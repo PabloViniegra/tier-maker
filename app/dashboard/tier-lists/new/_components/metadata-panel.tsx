@@ -236,7 +236,7 @@ export function MetadataPanel({
                       <button
                         type="button"
                         onClick={() => selectCategory(inputTrimmed)}
-                        className="rounded px-2 py-1.5 text-left text-sm text-primary hover:bg-accent hover:text-accent-foreground"
+                        className="rounded px-2 py-1.5 text-left text-sm text-primary-text hover:bg-accent hover:text-accent-foreground"
                       >
                         Use “{inputTrimmed}”
                       </button>
@@ -245,7 +245,7 @@ export function MetadataPanel({
                           type="button"
                           disabled={isPending}
                           onClick={handleSaveAndUse}
-                          className="rounded px-2 py-1.5 text-left text-sm font-medium text-primary hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+                          className="rounded px-2 py-1.5 text-left text-sm font-medium text-primary-text hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
                         >
                           Save and use “{inputTrimmed}”
                         </button>

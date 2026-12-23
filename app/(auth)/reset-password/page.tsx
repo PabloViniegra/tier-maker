@@ -19,7 +19,7 @@ export default async function ResetPasswordPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">
+        <h1 className="font-heading text-2xl font-semibold text-foreground">
           {linkUsable ? 'Choose a new password' : 'Reset link unavailable'}
         </h1>
         {linkUsable && (

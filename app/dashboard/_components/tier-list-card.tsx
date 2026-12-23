@@ -15,7 +15,6 @@ import {
 import { getInitials, getCategoryGradient } from '@/lib/utils/cover-placeholder'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -78,7 +77,7 @@ export function TierListCard({
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 overflow-hidden rounded-lg border border-border bg-surface transition-colors duration-200 hover:border-primary/20 hover:bg-overlay',
+        'flex h-full flex-col gap-3 overflow-hidden rounded-lg border border-border bg-surface transition-colors duration-200 hover:border-foreground/20 hover:bg-overlay',
         className
       )}
       style={style}
@@ -109,14 +108,11 @@ export function TierListCard({
         )}
       </Link>
 
-      <div className="flex flex-col gap-3 px-4 pb-4">
+      <div className="flex flex-1 flex-col gap-3 px-4 pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5">
-            <Badge
-              variant="secondary"
-              className="h-5 max-w-[120px] truncate text-xs"
-            >
-              {truncateCategory(category)}
+            <Badge variant="secondary" className="h-5 max-w-[120px] text-xs">
+              <span className="truncate">{truncateCategory(category)}</span>
             </Badge>
             {!isPublic && (
               <Badge
@@ -177,13 +173,11 @@ export function TierListCard({
           </div>
         </div>
 
-        <p className="line-clamp-2 text-sm leading-snug font-medium break-words text-foreground">
+        <h3 className="line-clamp-2 font-heading text-base leading-snug break-words text-foreground">
           {title}
-        </p>
+        </h3>
 
-        <Separator />
-
-        <div className="flex items-center justify-between">
+        <div className="mt-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">
               {itemCount} {itemCount === 1 ? 'item' : 'items'}

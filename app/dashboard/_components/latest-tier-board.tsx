@@ -11,6 +11,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { RelativeDate } from '@/components/relative-date'
 import { cn } from '@/lib/utils'
+import { rankLabelTextColor } from '@/lib/utils/rank-label'
 import { tierBoardTransitionName } from '@/lib/utils/view-transitions'
 import {
   fadeUpVariants,
@@ -59,11 +60,8 @@ export function LatestTierBoard({
             {tierList.title}
           </h2>
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            <Badge
-              variant="secondary"
-              className="h-5 max-w-[160px] truncate text-xs"
-            >
-              {tierList.category}
+            <Badge variant="secondary" className="h-5 max-w-[160px] text-xs">
+              <span className="truncate">{tierList.category}</span>
             </Badge>
             {!tierList.isPublic && (
               <Badge
@@ -112,10 +110,13 @@ export function LatestTierBoard({
                 initial="hidden"
                 animate="visible"
                 custom={staggerIndex(rowIndex) * STAGGER_DELAY}
-                className="flex h-11 w-14 shrink-0 items-center justify-center rounded-[3px] font-heading text-xs font-bold text-white sm:h-12 sm:w-16"
-                style={{ background: row.color }}
+                className="flex h-11 w-16 shrink-0 items-center justify-center rounded-[3px] font-heading text-xs font-bold text-white sm:h-12"
+                style={{
+                  background: row.color,
+                  color: rankLabelTextColor(row.color),
+                }}
               >
-                <span className="line-clamp-2 px-1 text-center leading-tight hyphens-auto">
+                <span className="line-clamp-2 max-w-full px-0.5 text-center leading-tight break-words hyphens-auto">
                   {row.label}
                 </span>
               </motion.div>
@@ -226,7 +227,7 @@ export function LatestTierBoardSkeleton() {
       <div className="flex flex-col gap-1">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="flex gap-1">
-            <Skeleton className="h-11 w-14 rounded-[3px] sm:h-12 sm:w-16" />
+            <Skeleton className="h-11 w-16 rounded-[3px] sm:h-12" />
             <Skeleton className="h-11 flex-1 rounded-[3px] sm:h-12" />
           </div>
         ))}

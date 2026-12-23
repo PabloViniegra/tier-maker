@@ -28,7 +28,7 @@ Ad-free, minimalist tier-list creation with buttery drag & drop (Zustand local s
 ## Capabilities and Constraints
 
 - Tier list editor: customizable rows (S/A/B/C/D/F default), editable labels, per-row color pickers.
-- Image upload: JPG, PNG, WEBP, GIF; max 5 MB per file; max 30 items per list; optional text labels per image.
+- Image upload: JPG, PNG, WEBP, GIF; max 5 MB per file; max 70 items per list; optional text labels per image.
 - 15 built-in category presets plus user-saved custom presets.
 - Language: the UI is in English; the built-in category presets are in Spanish on purpose.
 - Export: client-side HTML→PNG rendering at 2× pixel ratio, editing chrome omitted.

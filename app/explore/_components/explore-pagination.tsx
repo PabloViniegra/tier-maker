@@ -63,7 +63,7 @@ export function ExplorePagination({
     'transition-colors hover:border-primary/30 hover:bg-overlay',
     'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
   )
-  const activeLinkClass = 'border-primary bg-primary/10 text-primary'
+  const activeLinkClass = 'border-primary bg-primary/10 text-primary-text'
 
   return (
     <nav

@@ -27,12 +27,15 @@ export function ExploreCategoryFilter({ categories, value }: Props) {
 
   return (
     <Select items={items} value={value || 'all'} onValueChange={setCategory}>
-      <SelectTrigger className="min-w-44" aria-label="Filter by category">
+      <SelectTrigger
+        className="w-full sm:min-w-44"
+        aria-label="Filter by category"
+      >
         <Tags
           aria-hidden="true"
           className={
             isFiltered
-              ? 'size-3.5 text-primary'
+              ? 'size-3.5 text-primary-text'
               : 'size-3.5 text-muted-foreground'
           }
         />

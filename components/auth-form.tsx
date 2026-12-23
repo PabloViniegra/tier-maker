@@ -301,7 +301,7 @@ function RegisterConfirmation({ email }: { email: string }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">
+        <h1 className="font-heading text-2xl font-semibold text-foreground">
           Check your email
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -415,7 +415,7 @@ export function RegisterForm() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">
+        <h1 className="font-heading text-2xl font-semibold text-foreground">
           Create an account
         </h1>
         <p className="text-sm text-muted-foreground">Save the lists you make</p>

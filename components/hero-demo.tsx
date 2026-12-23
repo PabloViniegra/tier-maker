@@ -12,6 +12,7 @@ import { AnimatePresence, motion, type PanInfo } from 'motion/react'
 import { ImageDown, RotateCcw, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { rankLabelTextColor } from '@/lib/utils/rank-label'
 import {
   HERO_DEMO_LIFT_PAUSE,
   HERO_DEMO_STEP_INTERVAL,
@@ -244,7 +245,7 @@ export function HeroDemo() {
         animate={lifted === id ? 'lifted' : 'rest'}
         whileDrag="lifted"
         aria-describedby={hintId}
-        className="relative h-6 cursor-grab touch-none rounded border border-border bg-muted px-2 text-xs text-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+        className="relative h-6 cursor-grab touch-none rounded border border-border bg-muted px-2 text-xs text-foreground select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:cursor-grabbing"
         style={{ zIndex: active ? 20 : 1 }}
       >
         {labelOf(id)}
@@ -286,8 +287,11 @@ export function HeroDemo() {
                 variants={heroDemoTierLabelVariants}
                 initial={false}
                 animate={isTarget ? 'active' : 'idle'}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded font-heading text-xs font-bold text-white"
-                style={{ background: tier.color }}
+                className="flex min-h-10 w-10 shrink-0 items-center justify-center rounded font-heading text-base font-bold text-white"
+                style={{
+                  background: tier.color,
+                  color: rankLabelTextColor(tier.color),
+                }}
               >
                 {tier.label}
               </motion.div>
@@ -298,7 +302,7 @@ export function HeroDemo() {
                 }}
                 aria-label={`Tier ${tier.label}`}
                 role="list"
-                className="relative flex min-h-8 flex-1 flex-wrap items-center gap-1 rounded border border-border bg-background px-1"
+                className="relative flex min-h-10 flex-1 flex-wrap items-center gap-1 rounded border border-border bg-background px-1"
               >
                 <motion.div
                   aria-hidden="true"
@@ -337,7 +341,7 @@ export function HeroDemo() {
                 aria-label={bankItems.length > 0 ? 'Item bank' : undefined}
                 role={bankItems.length > 0 ? 'list' : undefined}
                 className={cn(
-                  'relative mt-1 flex min-h-8 flex-wrap items-center gap-1 rounded border border-dashed px-1',
+                  'relative mt-1 flex min-h-10 flex-wrap items-center gap-1 rounded border border-dashed px-1',
                   dragging !== null && target === BANK
                     ? 'border-muted-foreground'
                     : 'border-border'

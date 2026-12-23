@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { cssColorToHex, readableTextOn } from '@/lib/color/css-color-to-hex'
 import { getCachedPublicTierListBySlug } from '@/lib/queries/tier-templates'
 
 export const size = {
@@ -17,6 +18,11 @@ const geistSansFetch = fetch(
   if (!res.ok) throw new Error(`Failed to load font (${res.status})`)
   return res.arrayBuffer()
 })
+
+function labelFontSize(label: string) {
+  if (label.length <= 3) return 28
+  return label.length <= 8 ? 20 : 16
+}
 
 export default async function OgImage({
   params,
@@ -49,7 +55,9 @@ export default async function OgImage({
 
   const geistSans = await geistSansFetch
   const tierCount = data.rows.length
-  const firstThreeRows = data.rows.slice(0, 3)
+  const firstThreeRows = data.rows
+    .slice(0, 3)
+    .map((row) => ({ ...row, color: cssColorToHex(row.color) }))
 
   return new ImageResponse(
     <div
@@ -101,15 +109,20 @@ export default async function OgImage({
             <div
               style={{
                 display: 'flex',
-                width: 80,
+                width: 120,
                 height: 80,
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderRadius: 6,
                 background: row.color,
-                color: '#ffffff',
-                fontSize: 28,
+                color: readableTextOn(row.color),
+                fontSize: labelFontSize(row.label),
                 fontWeight: 700,
+                lineHeight: 1.2,
+                padding: 6,
+                overflow: 'hidden',
+                textAlign: 'center',
+                wordBreak: 'break-word',
                 flexShrink: 0,
               }}
             >

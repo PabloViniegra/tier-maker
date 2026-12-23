@@ -8,6 +8,7 @@ import { X, Loader2, Plus, Palette } from 'lucide-react'
 import { useTierEditor } from '@/lib/stores/tier-editor'
 import { droppableIdForRow } from '@/lib/hooks/tier-dnd-constants'
 import { cn } from '@/lib/utils'
+import { rankLabelSizeClass, rankLabelTextColor } from '@/lib/utils/rank-label'
 import {
   dragActiveVariants,
   fadeUpVariants,
@@ -82,10 +83,17 @@ function TierRowChip({
     chipCls
   )
 
+  const chipStyle = { background: color, color: rankLabelTextColor(color) }
+
   if (readOnly) {
     return (
-      <div className={chipClassName} style={{ background: color }}>
-        <span className="line-clamp-2 px-1 text-center text-xs leading-tight break-words select-none">
+      <div className={chipClassName} style={chipStyle}>
+        <span
+          className={cn(
+            'line-clamp-3 px-1 text-center break-words select-none',
+            rankLabelSizeClass(label)
+          )}
+        >
           {label}
         </span>
       </div>
@@ -95,7 +103,7 @@ function TierRowChip({
   return (
     <motion.div
       className={chipClassName}
-      style={{ background: color }}
+      style={chipStyle}
       initial="rest"
       whileHover="hover"
     >
@@ -109,7 +117,7 @@ function TierRowChip({
             if (e.key === 'Enter') confirmEdit()
             if (e.key === 'Escape') cancelEdit()
           }}
-          className="relative z-10 w-[4.5rem] rounded bg-transparent text-center text-xs font-bold text-white outline-none placeholder:text-white/60 focus-visible:ring-2 focus-visible:ring-white/60"
+          className="relative z-10 w-[4.5rem] rounded bg-transparent text-center text-xs font-bold text-current outline-none focus-visible:ring-2 focus-visible:ring-current"
           maxLength={20}
           aria-label="Edit tier label"
         />
@@ -124,7 +132,10 @@ function TierRowChip({
               startEdit()
             }
           }}
-          className="relative z-10 line-clamp-2 cursor-text rounded px-1 text-center text-xs leading-tight break-words select-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
+          className={cn(
+            'relative z-10 line-clamp-3 cursor-text rounded px-1 text-center break-words select-none focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none',
+            rankLabelSizeClass(label)
+          )}
           title="Double-click or press Enter to rename"
         >
           {label}
@@ -137,7 +148,7 @@ function TierRowChip({
             aria-label="Change tier color"
             className="group/color flex h-full w-full items-end justify-start p-1 focus-visible:outline-none"
           >
-            <span className="flex size-6 items-center justify-center rounded-md text-white/80 group-hover/color:bg-white/20 group-hover/color:text-white group-focus-visible/color:ring-2 group-focus-visible/color:ring-white/70">
+            <span className="flex size-6 items-center justify-center rounded-md group-hover/color:bg-current/20 group-focus-visible/color:ring-2 group-focus-visible/color:ring-current">
               <Palette size={14} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </PopoverTrigger>
@@ -160,7 +171,7 @@ function TierRowChip({
           className="group/remove absolute top-0 right-0 flex size-7 items-start justify-end p-1 focus-visible:outline-none"
           aria-label="Remove row"
         >
-          <span className="flex size-6 items-center justify-center rounded-md text-white/80 group-hover/remove:bg-white/20 group-hover/remove:text-white group-focus-visible/remove:ring-2 group-focus-visible/remove:ring-white/70">
+          <span className="flex size-6 items-center justify-center rounded-md group-hover/remove:bg-current/20 group-focus-visible/remove:ring-2 group-focus-visible/remove:ring-current">
             <X size={14} strokeWidth={1.75} aria-hidden="true" />
           </span>
         </button>

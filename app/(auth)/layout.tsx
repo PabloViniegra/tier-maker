@@ -14,7 +14,7 @@ function Wordmark({ className }: { className?: string }) {
     <div className={className}>
       <Link
         href="/"
-        className="inline-flex items-center gap-2 font-heading text-2xl font-semibold tracking-tight text-foreground"
+        className="inline-flex items-center gap-2 font-heading text-2xl font-semibold text-foreground"
       >
         <TierMakerIcon size={20} aria-hidden="true" />
         <span translate="no">Tier Maker</span>

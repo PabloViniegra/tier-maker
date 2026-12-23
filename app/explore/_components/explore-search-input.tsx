@@ -30,7 +30,7 @@ export function ExploreSearchInput({ defaultValue }: Props) {
   }
 
   return (
-    <div className="relative w-full max-w-md">
+    <div className="relative w-full">
       <Search
         size={14}
         aria-hidden="true"
@@ -44,7 +44,7 @@ export function ExploreSearchInput({ defaultValue }: Props) {
         onChange={handleChange}
         placeholder="Search tier lists…"
         aria-label="Search tier lists"
-        className="w-full rounded-md border border-border bg-surface py-2 pr-3 pl-8 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary/50 focus-visible:outline-none"
+        className="h-9 w-full rounded-lg border border-border bg-background pr-3 pl-8 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       />
     </div>
   )

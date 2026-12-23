@@ -31,12 +31,15 @@ export function ExploreSortSelect({ value }: Props) {
 
   return (
     <Select items={OPTIONS} value={value} onValueChange={setSort}>
-      <SelectTrigger className="min-w-44" aria-label="Sort tier lists by">
+      <SelectTrigger
+        className="w-full sm:min-w-44"
+        aria-label="Sort tier lists by"
+      >
         <ArrowUpDown
           aria-hidden="true"
           className={
             isFiltered
-              ? 'size-3.5 text-primary'
+              ? 'size-3.5 text-primary-text'
               : 'size-3.5 text-muted-foreground'
           }
         />

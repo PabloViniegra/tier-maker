@@ -57,7 +57,7 @@ export function SidebarLogo({
     <span className={cn('flex items-center', showWordmark && 'gap-2')}>
       <TierMakerIcon size={20} aria-hidden="true" />
       {showWordmark && (
-        <span className="font-heading text-sm font-semibold tracking-tight whitespace-nowrap text-foreground">
+        <span className="font-heading text-sm font-semibold whitespace-nowrap text-foreground">
           Tier Maker
         </span>
       )}
@@ -127,7 +127,7 @@ export function SidebarNav({
               <Icon
                 size={15}
                 strokeWidth={1.5}
-                className={cn(isActive && 'text-primary')}
+                className={cn(isActive && 'text-primary-text')}
               />
               {!collapsed && (
                 <span data-testid="nav-label" className="whitespace-nowrap">

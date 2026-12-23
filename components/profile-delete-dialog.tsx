@@ -184,7 +184,7 @@ export function ProfileDeleteDialog({
                         first.{' '}
                         <Link
                           href="/dashboard/tier-lists"
-                          className="text-foreground underline underline-offset-4 hover:text-primary"
+                          className="text-foreground underline underline-offset-4 hover:text-primary-text"
                         >
                           Go to your lists
                         </Link>

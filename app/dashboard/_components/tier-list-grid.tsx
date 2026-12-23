@@ -3,7 +3,6 @@
 import { motion } from 'motion/react'
 import { Layers } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Separator } from '@/components/ui/separator'
 import { TierListCard, type TierListCardProps } from './tier-list-card'
 import { EmptyState } from '@/components/empty-state'
 import {
@@ -22,13 +21,12 @@ export function TierListGridSkeleton() {
           className="flex flex-col gap-3 overflow-hidden rounded-lg border border-border bg-surface"
         >
           <Skeleton className="aspect-video w-full rounded-none" />
-          <div className="flex flex-col gap-3 px-4 pb-4">
+          <div className="flex flex-col gap-3 px-4 pb-3">
             <div className="flex items-center justify-between">
               <Skeleton className="h-5 w-20" />
               <Skeleton className="h-3 w-14" />
             </div>
-            <Skeleton className="h-4 w-3/4" />
-            <Separator />
+            <Skeleton className="h-5 w-3/4" />
             <div className="flex items-center justify-between">
               <Skeleton className="h-3 w-12" />
               <Skeleton className="h-6 w-14" />

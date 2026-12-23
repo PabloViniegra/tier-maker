@@ -29,7 +29,7 @@ export default async function DashboardExplorePage({ searchParams }: Props) {
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
       <div className="mb-6">
         <FadeUp delay={0} onMount>
-          <h1 className="font-heading text-2xl font-semibold text-foreground">
+          <h1 className="font-heading text-[2rem] leading-tight font-semibold text-foreground">
             Explore Tier Lists
           </h1>
         </FadeUp>
@@ -43,28 +43,28 @@ export default async function DashboardExplorePage({ searchParams }: Props) {
       </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <FadeUp delay={0.12} onMount>
+        <FadeUp delay={0.12} onMount className="w-full sm:w-80">
           <Suspense
             fallback={
-              <div className="h-9 w-full max-w-md animate-pulse rounded-md bg-surface motion-reduce:animate-none" />
+              <div className="h-9 w-full animate-pulse rounded-md bg-surface motion-reduce:animate-none" />
             }
           >
             <ExploreSearchInput defaultValue={q} />
           </Suspense>
         </FadeUp>
-        <FadeUp delay={0.18} onMount>
+        <FadeUp delay={0.18} onMount className="min-w-38 flex-1 sm:flex-none">
           <Suspense
             fallback={
-              <div className="h-9 w-44 animate-pulse rounded-md bg-surface motion-reduce:animate-none" />
+              <div className="h-9 w-full animate-pulse rounded-md bg-surface motion-reduce:animate-none sm:w-44" />
             }
           >
             <ExploreCategoryFilter categories={categories} value={category} />
           </Suspense>
         </FadeUp>
-        <FadeUp delay={0.24} onMount>
+        <FadeUp delay={0.24} onMount className="min-w-38 flex-1 sm:flex-none">
           <Suspense
             fallback={
-              <div className="h-9 w-44 animate-pulse rounded-md bg-surface motion-reduce:animate-none" />
+              <div className="h-9 w-full animate-pulse rounded-md bg-surface motion-reduce:animate-none sm:w-44" />
             }
           >
             <ExploreSortSelect value={sort} />

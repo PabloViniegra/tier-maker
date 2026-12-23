@@ -3,10 +3,11 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Heart } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
 import { LikeButton } from '@/components/like-button'
 import { RelativeDate } from '@/components/relative-date'
+import { cn } from '@/lib/utils'
 import { getCategoryGradient, getInitials } from '@/lib/utils/cover-placeholder'
+import { rankLabelTextColor } from '@/lib/utils/rank-label'
 import type { PublicTierListSummary } from '@/lib/queries/tier-templates'
 
 const RANK_LABEL_MAX = 4
@@ -17,13 +18,6 @@ export function compactRankLabel(label: string): string {
   const firstWord = trimmed.split(/\s+/)[0] ?? trimmed
   if (firstWord.length <= RANK_LABEL_MAX) return firstWord
   return firstWord.slice(0, 3)
-}
-
-// Tier colors are user-chosen: flip to black text above OKLCH lightness 0.56,
-// where black and white reach equal contrast. Browsers without relative color
-// syntax drop the declaration and keep text-white.
-function rankLabelTextColor(color: string): string {
-  return `oklch(from ${color} clamp(0, (0.56 - l) * 1000, 1) 0 0)`
 }
 
 type Props = {
@@ -55,7 +49,7 @@ export function ExploreCard({
 
   return (
     <div
-      className="relative flex flex-col gap-3 overflow-hidden rounded-lg border border-border bg-surface transition-colors duration-200 outline-none hover:border-foreground/20 hover:bg-overlay has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring"
+      className="relative flex h-full flex-col gap-3 overflow-hidden rounded-lg border border-border bg-surface transition-colors duration-200 outline-none hover:border-foreground/20 hover:bg-overlay has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring"
       style={style}
     >
       <Link
@@ -75,13 +69,19 @@ export function ExploreCard({
                   className="flex min-h-0 flex-1 items-stretch gap-1"
                 >
                   <div
-                    className="flex w-9 shrink-0 items-center justify-center rounded-sm font-heading text-xs leading-none font-bold text-white"
+                    className="flex w-11 shrink-0 items-center justify-center overflow-hidden rounded-sm font-heading text-xs leading-none font-bold text-white"
                     style={{
                       background: row.color,
                       color: rankLabelTextColor(row.color),
                     }}
                   >
-                    <span className="px-0.5 text-center select-none">
+                    <span
+                      className={cn(
+                        'text-center select-none',
+                        compactRankLabel(row.label).length === RANK_LABEL_MAX &&
+                          'text-[10px]'
+                      )}
+                    >
                       {compactRankLabel(row.label)}
                     </span>
                   </div>
@@ -135,45 +135,41 @@ export function ExploreCard({
         </ViewTransition>
       </Link>
 
-      <div className="flex flex-col gap-3 px-4 pb-4">
-        <div className="flex items-center justify-between gap-2">
-          <Badge
-            variant="secondary"
-            className="h-5 max-w-[120px] truncate rounded-sm text-xs"
-          >
-            {category.length > 20 ? category.slice(0, 20) + '…' : category}
-          </Badge>
-          <RelativeDate
-            date={createdAt}
-            className="shrink-0 text-xs text-muted-foreground"
-          />
+      <div className="flex flex-1 flex-col gap-3 px-4 pb-3">
+        <div className="flex flex-col gap-1">
+          <h2 className="line-clamp-2 text-base leading-snug text-pretty break-words text-foreground">
+            {title}
+          </h2>
+          <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            {creatorName && !hideCreator && (
+              <>
+                {creatorId ? (
+                  <Link
+                    href={`/u/${creatorId}`}
+                    className="relative z-20 -my-1 truncate py-1 transition-colors hover:text-foreground hover:underline"
+                  >
+                    by {creatorName}
+                  </Link>
+                ) : (
+                  <span className="truncate">by {creatorName}</span>
+                )}
+                <span aria-hidden="true">·</span>
+              </>
+            )}
+            <RelativeDate date={createdAt} className="shrink-0" />
+          </div>
         </div>
 
-        <h2 className="line-clamp-2 text-sm leading-snug font-medium text-pretty break-words text-foreground">
-          {title}
-        </h2>
-
-        <Separator />
-
-        <div className="flex items-center justify-between">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-xs text-muted-foreground">
+        <div className="mt-auto flex min-h-8 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <Badge variant="secondary" className="h-5 max-w-[120px] text-xs">
+              <span className="truncate">
+                {category.length > 20 ? category.slice(0, 20) + '…' : category}
+              </span>
+            </Badge>
+            <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
               {itemCount} {itemCount === 1 ? 'item' : 'items'}
             </span>
-            {creatorName &&
-              !hideCreator &&
-              (creatorId ? (
-                <Link
-                  href={`/u/${creatorId}`}
-                  className="relative z-20 max-w-[10rem] truncate text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
-                >
-                  by {creatorName}
-                </Link>
-              ) : (
-                <span className="max-w-[10rem] truncate text-xs text-muted-foreground">
-                  by {creatorName}
-                </span>
-              ))}
           </div>
           {isOwner ? (
             <span className="flex items-center gap-0.5 text-xs text-muted-foreground tabular-nums">

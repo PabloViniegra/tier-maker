@@ -32,7 +32,7 @@ export default async function DashboardPage() {
   if (!session) redirect('/login')
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 md:p-8">
       <FadeUp delay={0} onMount>
         <h1 className="font-heading text-[2rem] leading-tight">Dashboard</h1>
       </FadeUp>
