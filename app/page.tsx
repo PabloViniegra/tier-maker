@@ -55,12 +55,16 @@ const websiteJsonLd = {
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-background">
+    <div className="isolate flex min-h-[100dvh] flex-col bg-background">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh bg-[url(/images/home-background-light.webp)] bg-cover bg-center dark:bg-[url(/images/home-background-dark.webp)]"
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: htmlSafeJson(websiteJsonLd) }}
       />
-      <header className="sticky top-0 z-10 border-b border-border/50 bg-background/80 backdrop-blur-sm">
+      <header className="sticky top-0 z-10 border-b border-foreground/5 bg-background/50 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-6">
           <div className="flex items-center gap-2">
             <TierMakerIcon size={18} aria-hidden="true" />
@@ -138,7 +142,7 @@ export default function HomePage() {
 
         <section
           aria-label="What you can do"
-          className="mt-6 grid grid-cols-1 divide-y divide-border rounded-xl border border-border md:grid-cols-3 md:divide-x md:divide-y-0"
+          className="mt-6 grid grid-cols-1 divide-y divide-border rounded-xl border border-border bg-background/80 md:grid-cols-3 md:divide-x md:divide-y-0"
         >
           {FEATURES.map(({ title, body }, i) => (
             <FadeUp

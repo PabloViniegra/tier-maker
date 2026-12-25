@@ -6,7 +6,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="mt-12 border-t border-border/60 bg-background">
+    <footer className="mt-12 border-t border-foreground/5 bg-linear-to-b from-background/0 to-background/80">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 md:gap-10 md:py-12">
         <div>
           <div className="flex items-center gap-2">
@@ -80,7 +80,7 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-border/60">
+      <div className="border-t border-foreground/5">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-6">
           <p>&copy; {year} Tier Maker</p>
         </div>
