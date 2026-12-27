@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Loader2 } from 'lucide-react'
+import { CircleNotchIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
 import { authClient } from '@/lib/auth-client'
@@ -69,7 +69,8 @@ export function GoogleButton({
       onClick={handleGoogleSignIn}
     >
       {pending ? (
-        <Loader2
+        <CircleNotchIcon
+          weight="bold"
           className="animate-spin motion-reduce:animate-none"
           aria-hidden="true"
         />

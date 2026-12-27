@@ -3,7 +3,11 @@
 import { useRef, useState } from 'react'
 import { useHydrated } from '@/lib/hooks/use-hydrated'
 import { DragDropContext } from '@hello-pangea/dnd'
-import { ArrowLeft, RotateCcw, Undo2 } from 'lucide-react'
+import {
+  ArrowLeftIcon,
+  ArrowCounterClockwiseIcon,
+  ArrowUUpLeftIcon,
+} from '@phosphor-icons/react'
 import Link from 'next/link'
 import { DRAG_HANDLE_INSTRUCTIONS } from '@/lib/hooks/tier-dnd-constants'
 import { useTierDnd } from '@/lib/hooks/use-tier-dnd'
@@ -123,7 +127,7 @@ export function PublicTierFill({
               'gap-1.5 text-muted-foreground hover:text-foreground'
             )}
           >
-            <ArrowLeft size={14} aria-hidden="true" />
+            <ArrowLeftIcon size={14} aria-hidden="true" />
             Explore
           </Link>
           <div className="min-w-0">
@@ -202,7 +206,7 @@ export function PublicTierFill({
                   aria-label="Undo last move"
                   className="h-11 w-11 sm:h-9 sm:w-9"
                 >
-                  <Undo2 size={14} aria-hidden="true" />
+                  <ArrowUUpLeftIcon size={14} aria-hidden="true" />
                 </Button>
               </ActionTooltip>
               <ActionTooltip label="Reset tier list">
@@ -227,7 +231,7 @@ export function PublicTierFill({
                     setResetting(false)
                   }}
                 >
-                  <RotateCcw size={14} aria-hidden="true" />
+                  <ArrowCounterClockwiseIcon size={14} aria-hidden="true" />
                 </Button>
               </ActionTooltip>
               <ExportButton

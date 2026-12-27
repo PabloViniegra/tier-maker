@@ -1,7 +1,7 @@
 import { ViewTransition } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeftIcon } from '@phosphor-icons/react/ssr'
 import type { Metadata } from 'next'
 import { getSession } from '@/lib/session'
 import {
@@ -90,7 +90,7 @@ export default async function PublicProfilePage({
               '-ml-2 gap-1.5 text-muted-foreground hover:text-foreground'
             )}
           >
-            <ArrowLeft size={14} aria-hidden="true" />
+            <ArrowLeftIcon weight="duotone" size={14} aria-hidden="true" />
             Explore
           </Link>
         </div>

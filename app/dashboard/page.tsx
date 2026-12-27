@@ -7,7 +7,7 @@ import type { Metadata } from 'next'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { Plus } from 'lucide-react'
+import { PlusIcon } from '@phosphor-icons/react/ssr'
 import { getSession } from '@/lib/session'
 import {
   getUserTierListStats,
@@ -93,7 +93,7 @@ async function DashboardContent({ userId }: { userId: string }) {
                   'ml-auto gap-1.5'
                 )}
               >
-                <Plus size={14} strokeWidth={1.5} aria-hidden="true" />
+                <PlusIcon weight="bold" size={14} aria-hidden="true" />
                 New Tier List
               </Link>
             </div>

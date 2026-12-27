@@ -4,12 +4,12 @@ import { useTheme } from 'next-themes'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 import type { CSSProperties } from 'react'
 import {
-  CircleCheckIcon,
+  CheckCircleIcon,
   InfoIcon,
-  TriangleAlertIcon,
-  OctagonXIcon,
-  Loader2Icon,
-} from 'lucide-react'
+  WarningIcon,
+  XCircleIcon,
+  CircleNotchIcon,
+} from '@phosphor-icons/react'
 
 type ToasterStyle = CSSProperties & {
   '--normal-bg': string
@@ -37,12 +37,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={toasterTheme}
       className="toaster group"
       icons={{
-        success: <CircleCheckIcon className="size-4" />,
+        success: <CheckCircleIcon className="size-4" />,
         info: <InfoIcon className="size-4" aria-hidden="true" />,
-        warning: <TriangleAlertIcon className="size-4" aria-hidden="true" />,
-        error: <OctagonXIcon className="size-4" aria-hidden="true" />,
+        warning: <WarningIcon className="size-4" aria-hidden="true" />,
+        error: <XCircleIcon className="size-4" aria-hidden="true" />,
         loading: (
-          <Loader2Icon
+          <CircleNotchIcon
+            weight="bold"
             className="size-4 animate-spin motion-reduce:animate-none"
             aria-hidden="true"
           />

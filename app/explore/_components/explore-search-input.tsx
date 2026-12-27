@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Search } from 'lucide-react'
+import { MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { useExploreFilters } from '../_hooks/use-explore-filters'
 
 const DEBOUNCE_MS = 400
@@ -31,7 +31,7 @@ export function ExploreSearchInput({ defaultValue }: Props) {
 
   return (
     <div className="relative w-full">
-      <Search
+      <MagnifyingGlassIcon
         size={14}
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"

@@ -1,6 +1,6 @@
 'use client'
 
-import { Tags } from 'lucide-react'
+import { TagIcon } from '@phosphor-icons/react'
 import {
   Select,
   SelectContent,
@@ -31,7 +31,7 @@ export function ExploreCategoryFilter({ categories, value }: Props) {
         className="w-full sm:min-w-44"
         aria-label="Filter by category"
       >
-        <Tags
+        <TagIcon
           aria-hidden="true"
           className={
             isFiltered

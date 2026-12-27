@@ -1,14 +1,14 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Layers } from 'lucide-react'
+import { StackIcon } from '@phosphor-icons/react'
 import { EmptyState } from './empty-state'
 
 describe('EmptyState', () => {
   it('renders the title', () => {
     render(
       <EmptyState
-        icon={Layers}
+        icon={StackIcon}
         title="No results"
         description="Nothing here yet."
       />
@@ -21,7 +21,7 @@ describe('EmptyState', () => {
   it('renders the description', () => {
     render(
       <EmptyState
-        icon={Layers}
+        icon={StackIcon}
         title="No results"
         description="Nothing here yet."
       />
@@ -32,7 +32,7 @@ describe('EmptyState', () => {
   it('renders a link CTA with correct href', () => {
     render(
       <EmptyState
-        icon={Layers}
+        icon={StackIcon}
         title="No results"
         description="Nothing here yet."
         cta={{ label: 'Get started', href: '/dashboard' }}
@@ -47,7 +47,7 @@ describe('EmptyState', () => {
     const onClick = vi.fn()
     render(
       <EmptyState
-        icon={Layers}
+        icon={StackIcon}
         title="No results"
         description="Nothing here yet."
         cta={{ label: 'Do it', onClick }}
@@ -61,7 +61,7 @@ describe('EmptyState', () => {
   it('renders without CTA', () => {
     render(
       <EmptyState
-        icon={Layers}
+        icon={StackIcon}
         title="No results"
         description="Nothing here yet."
       />

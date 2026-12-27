@@ -1,7 +1,7 @@
 'use client'
 
 import Color, { type ColorInstance } from 'color'
-import { PipetteIcon, CheckIcon } from 'lucide-react'
+import { EyedropperIcon, CheckIcon } from '@phosphor-icons/react'
 import { Slider } from '@base-ui/react/slider'
 import {
   type ComponentProps,
@@ -422,7 +422,7 @@ export const ColorPickerEyeDropper = ({
       className={cn('shrink-0 text-muted-foreground', className)}
       {...props}
     >
-      <PipetteIcon size={14} aria-hidden="true" />
+      <EyedropperIcon size={14} aria-hidden="true" />
     </Button>
   )
 }
@@ -542,6 +542,7 @@ export const ColorPickerOutput = ({
         </span>
       ) : (
         <CheckIcon
+          weight="bold"
           size={12}
           className="shrink-0 text-muted-foreground"
           aria-hidden

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
-import { Eye, EyeOff, Loader2 } from 'lucide-react'
+import { EyeIcon, EyeSlashIcon, CircleNotchIcon } from '@phosphor-icons/react'
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema'
 import { AnimatePresence, motion } from 'motion/react'
 import { useForm, type UseFormRegisterReturn } from 'react-hook-form'
@@ -182,9 +182,9 @@ function PasswordField({
               className="flex items-center justify-center"
             >
               {show ? (
-                <EyeOff aria-hidden="true" />
+                <EyeSlashIcon aria-hidden="true" />
               ) : (
-                <Eye aria-hidden="true" />
+                <EyeIcon aria-hidden="true" />
               )}
             </motion.span>
           </AnimatePresence>
@@ -321,7 +321,8 @@ export function ProfilePasswordForm({ email }: { email: string }) {
             className="h-11 sm:h-8"
           >
             {sending && (
-              <Loader2
+              <CircleNotchIcon
+                weight="bold"
                 className="animate-spin motion-reduce:animate-none"
                 aria-hidden="true"
               />
@@ -390,7 +391,8 @@ export function ProfilePasswordForm({ email }: { email: string }) {
             className="h-11 sm:h-8"
           >
             {verifying && (
-              <Loader2
+              <CircleNotchIcon
+                weight="bold"
                 className="animate-spin motion-reduce:animate-none"
                 aria-hidden="true"
               />
@@ -416,7 +418,8 @@ export function ProfilePasswordForm({ email }: { email: string }) {
               className="h-11 sm:h-8"
             >
               {sending && (
-                <Loader2
+                <CircleNotchIcon
+                  weight="bold"
                   className="animate-spin motion-reduce:animate-none"
                   aria-hidden="true"
                 />
@@ -474,7 +477,8 @@ export function ProfilePasswordForm({ email }: { email: string }) {
           className="h-11 sm:h-8"
         >
           {isSubmitting && (
-            <Loader2
+            <CircleNotchIcon
+              weight="bold"
               className="animate-spin motion-reduce:animate-none"
               aria-hidden="true"
             />

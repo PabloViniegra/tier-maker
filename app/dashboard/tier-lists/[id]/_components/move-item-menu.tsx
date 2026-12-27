@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import { Inbox } from 'lucide-react'
+import { TrayIcon } from '@phosphor-icons/react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -78,7 +78,7 @@ export function MoveItemMenu({ menu, onClose, onMove }: Props) {
               className="h-11"
               onClick={() => onMove(item.id, null)}
             >
-              <Inbox className="size-3" aria-hidden="true" />
+              <TrayIcon className="size-3" aria-hidden="true" />
               Items to place
             </DropdownMenuItem>
           )}

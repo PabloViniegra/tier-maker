@@ -1,8 +1,8 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { LayoutList, Tag, Clock } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { RowsIcon, TagIcon, ClockIcon } from '@phosphor-icons/react'
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { RelativeDate } from '@/components/relative-date'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Sparkline } from '@/components/sparkline'
@@ -16,7 +16,7 @@ type StatsCardDef = {
   key: DisplayKey
   label: string
   sublabel: string | null
-  icon: LucideIcon
+  icon: PhosphorIcon
 }
 
 const statDefs: StatsCardDef[] = [
@@ -24,19 +24,19 @@ const statDefs: StatsCardDef[] = [
     label: 'Tier Lists',
     sublabel: 'total created',
     key: 'total',
-    icon: LayoutList,
+    icon: RowsIcon,
   },
   {
     label: 'Topics',
     sublabel: 'categories ranked',
     key: 'categories',
-    icon: Tag,
+    icon: TagIcon,
   },
   {
     label: 'Last Active',
     sublabel: null,
     key: 'lastActivity',
-    icon: Clock,
+    icon: ClockIcon,
   },
 ]
 
@@ -94,7 +94,6 @@ export function StatsCards({ stats }: { stats: TierListStats }) {
               <p className="text-xs text-muted-foreground">{label}</p>
               <Icon
                 size={12}
-                strokeWidth={1.5}
                 className="text-muted-foreground"
                 aria-hidden="true"
               />

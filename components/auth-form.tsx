@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useForm, type UseFormRegisterReturn } from 'react-hook-form'
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema'
-import { Eye, EyeOff, Loader2 } from 'lucide-react'
+import { EyeIcon, EyeSlashIcon, CircleNotchIcon } from '@phosphor-icons/react'
 import Link from 'next/link'
 
 import { Button } from '@/components/ui/button'
@@ -80,7 +80,11 @@ function PasswordInput({
           aria-pressed={visible}
           aria-label={visible ? `Hide ${toggleName}` : `Show ${toggleName}`}
         >
-          {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+          {visible ? (
+            <EyeSlashIcon aria-hidden="true" />
+          ) : (
+            <EyeIcon aria-hidden="true" />
+          )}
         </Button>
       </div>
       {error && (
@@ -241,7 +245,8 @@ export function LoginForm() {
               onClick={resendVerification}
             >
               {resending && (
-                <Loader2
+                <CircleNotchIcon
+                  weight="bold"
                   className="animate-spin motion-reduce:animate-none"
                   aria-hidden="true"
                 />
@@ -259,7 +264,8 @@ export function LoginForm() {
         className={`mt-2 w-full ${controlClassName}`}
       >
         {isSubmitting && (
-          <Loader2
+          <CircleNotchIcon
+            weight="bold"
             className="animate-spin motion-reduce:animate-none"
             aria-hidden="true"
           />
@@ -332,7 +338,8 @@ function RegisterConfirmation({ email }: { email: string }) {
         onClick={resendVerification}
       >
         {resending && (
-          <Loader2
+          <CircleNotchIcon
+            weight="bold"
             className="animate-spin motion-reduce:animate-none"
             aria-hidden="true"
           />
@@ -513,7 +520,8 @@ export function RegisterForm() {
           className={`mt-2 w-full ${controlClassName}`}
         >
           {isSubmitting && (
-            <Loader2
+            <CircleNotchIcon
+              weight="bold"
               className="animate-spin motion-reduce:animate-none"
               aria-hidden="true"
             />

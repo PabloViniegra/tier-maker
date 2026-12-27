@@ -1,4 +1,4 @@
-import { Layers } from 'lucide-react'
+import { StackIcon } from '@phosphor-icons/react/ssr'
 import Link from 'next/link'
 
 import { EmptyState } from '@/components/empty-state'
@@ -11,7 +11,7 @@ export function ProfileActivity({ stats }: { stats: ProfileStats }) {
   if (stats.created === 0) {
     return (
       <EmptyState
-        icon={Layers}
+        icon={StackIcon}
         title="No lists yet"
         description="Create your first tier list to start ranking things."
         cta={{

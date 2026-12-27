@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { Layers } from 'lucide-react'
+import { StackIcon } from '@phosphor-icons/react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TierListCard, type TierListCardProps } from './tier-list-card'
 import { EmptyState } from '@/components/empty-state'
@@ -52,7 +52,7 @@ export function TierListGrid({
         custom={0}
       >
         <EmptyState
-          icon={Layers}
+          icon={StackIcon}
           title="No tier lists yet"
           description="Create your first tier list to start ranking things."
           cta={{ label: 'Create Tier List', href: '/dashboard/tier-lists/new' }}

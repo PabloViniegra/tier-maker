@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { motion } from 'motion/react'
-import { Heart } from 'lucide-react'
+import { HeartIcon } from '@phosphor-icons/react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -71,9 +71,9 @@ export function LikeButton({
         animate={state.isLiked ? 'liked' : 'idle'}
         className="inline-flex"
       >
-        <Heart
+        <HeartIcon
           size={14}
-          className={cn(state.isLiked && 'fill-current')}
+          weight={state.isLiked ? 'fill' : 'duotone'}
           aria-hidden="true"
         />
       </motion.span>

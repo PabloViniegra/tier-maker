@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '@/components/ui/button'
@@ -9,7 +9,7 @@ type CtaButton = { label: string; onClick: () => void; href?: never }
 type Cta = CtaLink | CtaButton
 
 interface EmptyStateProps {
-  icon: LucideIcon
+  icon: PhosphorIcon
   title: string
   description: string
   cta?: Cta
@@ -44,7 +44,7 @@ export function EmptyState({
       <div className="relative z-10 flex flex-col items-center gap-4">
         <Icon
           size={32}
-          strokeWidth={1}
+          weight="duotone"
           className="text-muted-foreground"
           aria-hidden="true"
         />

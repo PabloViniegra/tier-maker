@@ -4,7 +4,12 @@ import { useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { Droppable, Draggable } from '@hello-pangea/dnd'
 import { motion } from 'motion/react'
-import { X, Loader2, Plus, Palette } from 'lucide-react'
+import {
+  XIcon,
+  CircleNotchIcon,
+  PlusIcon,
+  PaletteIcon,
+} from '@phosphor-icons/react'
 import { useTierEditor } from '@/lib/stores/tier-editor'
 import {
   droppableIdForRow,
@@ -152,7 +157,7 @@ function TierRowChip({
             className="group/color flex h-full w-full items-end justify-start p-1 focus-visible:outline-none"
           >
             <span className="flex size-6 items-center justify-center rounded-md group-hover/color:bg-current/20 group-focus-visible/color:ring-2 group-focus-visible/color:ring-current">
-              <Palette size={14} strokeWidth={1.75} aria-hidden="true" />
+              <PaletteIcon size={14} aria-hidden="true" />
             </span>
           </PopoverTrigger>
         </div>
@@ -175,7 +180,7 @@ function TierRowChip({
           aria-label="Remove row"
         >
           <span className="flex size-6 items-center justify-center rounded-md group-hover/remove:bg-current/20 group-focus-visible/remove:ring-2 group-focus-visible/remove:ring-current">
-            <X size={14} strokeWidth={1.75} aria-hidden="true" />
+            <XIcon weight="bold" size={14} aria-hidden="true" />
           </span>
         </button>
       )}
@@ -340,7 +345,8 @@ export function TierBoard({
                               </Tooltip>
                             ) : item.status === 'uploading' ? (
                               <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                                <Loader2
+                                <CircleNotchIcon
+                                  weight="bold"
                                   size={12}
                                   className="animate-spin motion-reduce:animate-none"
                                   aria-hidden="true"
@@ -348,7 +354,11 @@ export function TierBoard({
                               </div>
                             ) : (
                               <div className="flex h-full w-full items-center justify-center bg-destructive/20 text-destructive">
-                                <X size={12} aria-hidden="true" />
+                                <XIcon
+                                  weight="bold"
+                                  size={12}
+                                  aria-hidden="true"
+                                />
                               </div>
                             )}
                             {isStructure && (
@@ -372,7 +382,11 @@ export function TierBoard({
                                 className="absolute top-0 right-0 rounded bg-background/80 p-0.5 text-muted-foreground hover:text-foreground"
                                 aria-label={`Remove ${item.label}`}
                               >
-                                <X size={10} aria-hidden="true" />
+                                <XIcon
+                                  weight="bold"
+                                  size={10}
+                                  aria-hidden="true"
+                                />
                               </motion.button>
                             )}
                           </motion.div>
@@ -396,7 +410,7 @@ export function TierBoard({
           onClick={addRow}
           className="mt-1 h-11 w-fit gap-1.5 text-muted-foreground hover:text-foreground"
         >
-          <Plus size={14} aria-hidden="true" />
+          <PlusIcon weight="bold" size={14} aria-hidden="true" />
           Add row
         </Button>
       )}

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { CircleNotchIcon } from '@phosphor-icons/react'
 import Link from 'next/link'
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema'
 import { useForm } from 'react-hook-form'
@@ -99,7 +99,8 @@ export function RequestPasswordResetForm() {
       </div>
       <Button type="submit" disabled={isSubmitting} className="w-full">
         {isSubmitting && (
-          <Loader2
+          <CircleNotchIcon
+            weight="bold"
             className="animate-spin motion-reduce:animate-none"
             aria-hidden="true"
           />
@@ -238,7 +239,8 @@ export function ResetPasswordForm({
       </div>
       <Button type="submit" disabled={isSubmitting} className="w-full">
         {isSubmitting && (
-          <Loader2
+          <CircleNotchIcon
+            weight="bold"
             className="animate-spin motion-reduce:animate-none"
             aria-hidden="true"
           />

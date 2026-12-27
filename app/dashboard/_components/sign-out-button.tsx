@@ -2,7 +2,7 @@
 
 import type { ComponentPropsWithoutRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { LogOut } from 'lucide-react'
+import { SignOutIcon } from '@phosphor-icons/react'
 import { signOut } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -33,7 +33,7 @@ export function SignOutButton({
       onClick={handleSignOut}
       {...props}
     >
-      <LogOut size={16} strokeWidth={1.5} />
+      <SignOutIcon size={16} />
       {!iconOnly && 'Sign out'}
     </Button>
   )

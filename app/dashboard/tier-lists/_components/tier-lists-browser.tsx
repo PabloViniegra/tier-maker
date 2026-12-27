@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { SearchX } from 'lucide-react'
+import { FileMagnifyingGlassIcon } from '@phosphor-icons/react'
 
 import { Input } from '@/components/ui/input'
 import { EmptyState } from '@/components/empty-state'
@@ -64,7 +64,7 @@ export function TierListsBrowser({
       />
       {filtered.length === 0 ? (
         <EmptyState
-          icon={SearchX}
+          icon={FileMagnifyingGlassIcon}
           title="No matches"
           description={`No tier lists match "${query.trim()}".`}
         />

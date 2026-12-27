@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { Search, Layers } from 'lucide-react'
+import { MagnifyingGlassIcon, StackIcon } from '@phosphor-icons/react'
 import { hasActiveFilters } from '@/lib/explore-params'
 import type { ExploreFilters } from '@/lib/explore-params'
 import {
@@ -43,14 +43,14 @@ export function ExploreGrid({
 
     return filtersActive ? (
       <EmptyState
-        icon={Search}
+        icon={MagnifyingGlassIcon}
         title="No tier lists match your filters"
         description="Try adjusting or clearing your search and filters."
         cta={{ label: 'Clear filters', href: clearFiltersHref }}
       />
     ) : (
       <EmptyState
-        icon={Layers}
+        icon={StackIcon}
         title="No public tier lists yet"
         description="Be the first to create and share a tier list."
       />

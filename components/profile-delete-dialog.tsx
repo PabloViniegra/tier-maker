@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
+import { CircleNotchIcon } from '@phosphor-icons/react'
 import { AnimatePresence, motion } from 'motion/react'
 import { toast } from 'sonner'
 
@@ -258,7 +258,8 @@ export function ProfileDeleteDialog({
                   className="h-11 sm:h-8"
                 >
                   {deleting && (
-                    <Loader2
+                    <CircleNotchIcon
+                      weight="bold"
                       className="animate-spin motion-reduce:animate-none"
                       aria-hidden="true"
                     />

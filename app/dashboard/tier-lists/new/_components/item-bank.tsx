@@ -3,7 +3,12 @@
 import { useRef } from 'react'
 import { Droppable, Draggable } from '@hello-pangea/dnd'
 import { motion } from 'motion/react'
-import { ImagePlus, ListPlus, Loader2, X } from 'lucide-react'
+import {
+  ImageIcon,
+  ListPlusIcon,
+  CircleNotchIcon,
+  XIcon,
+} from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -83,7 +88,7 @@ export function ItemBank({
         data-testid="bank-upload-button"
       >
         <span className="flex items-center gap-2">
-          <ImagePlus size={14} aria-hidden="true" />
+          <ImageIcon size={14} aria-hidden="true" />
           Upload images
         </span>
         <kbd
@@ -131,7 +136,7 @@ export function ItemBank({
           >
             {bankItems.length === 0 ? (
               <div className="flex h-32 flex-col items-center justify-center gap-1 text-center text-xs text-muted-foreground">
-                <ImagePlus size={20} strokeWidth={1.25} aria-hidden="true" />
+                <ImageIcon size={20} aria-hidden="true" />
                 <p>Paste, drop, or upload to start</p>
               </div>
             ) : (
@@ -185,7 +190,8 @@ export function ItemBank({
                                 {...dragProvided.dragHandleProps}
                                 className="flex h-full w-full items-center justify-center text-muted-foreground"
                               >
-                                <Loader2
+                                <CircleNotchIcon
+                                  weight="bold"
                                   size={16}
                                   className="animate-spin motion-reduce:animate-none"
                                   aria-hidden="true"
@@ -206,7 +212,10 @@ export function ItemBank({
                                   aria-label={`Move ${item.label} to a tier`}
                                 >
                                   <span className="flex size-7 items-center justify-center rounded-md border border-border bg-background/90 text-foreground shadow-overlay">
-                                    <ListPlus size={14} aria-hidden="true" />
+                                    <ListPlusIcon
+                                      size={14}
+                                      aria-hidden="true"
+                                    />
                                   </span>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent
@@ -278,7 +287,11 @@ export function ItemBank({
                               aria-label={`Remove ${item.label}`}
                             >
                               <span className="flex size-7 items-center justify-center rounded-md border border-border bg-background/90 shadow-overlay hover:text-foreground">
-                                <X size={12} aria-hidden="true" />
+                                <XIcon
+                                  weight="bold"
+                                  size={12}
+                                  aria-hidden="true"
+                                />
                               </span>
                             </button>
                           </motion.div>

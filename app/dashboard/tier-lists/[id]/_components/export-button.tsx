@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Download, Loader2 } from 'lucide-react'
+import { DownloadSimpleIcon, CircleNotchIcon } from '@phosphor-icons/react'
 import { ActionTooltip } from '@/components/action-tooltip'
 import { Button } from '@/components/ui/button'
 
@@ -80,13 +80,14 @@ export function ExportButton({
       className={iconOnly ? 'h-11 w-11 gap-1.5 p-0 sm:h-9 sm:w-9' : 'gap-1.5'}
     >
       {exporting ? (
-        <Loader2
+        <CircleNotchIcon
+          weight="bold"
           size={14}
           className="animate-spin motion-reduce:animate-none"
           aria-hidden="true"
         />
       ) : (
-        <Download size={14} aria-hidden="true" />
+        <DownloadSimpleIcon size={14} aria-hidden="true" />
       )}
       <span className={iconOnly ? 'sr-only' : undefined}>
         {exporting ? 'Exporting…' : 'Export'}

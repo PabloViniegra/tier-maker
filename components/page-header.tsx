@@ -1,6 +1,6 @@
 import type { MouseEventHandler, ReactNode } from 'react'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeftIcon } from '@phosphor-icons/react/ssr'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '@/components/ui/button'
 
@@ -43,7 +43,7 @@ export function PageHeader({
             'h-11 shrink-0 gap-1.5 text-muted-foreground hover:text-foreground'
           )}
         >
-          <ArrowLeft size={14} aria-hidden="true" />
+          <ArrowLeftIcon weight="duotone" size={14} aria-hidden="true" />
           Back
         </Link>
         <h1 className="line-clamp-1 font-heading text-lg">{title}</h1>

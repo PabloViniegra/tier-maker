@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowUpDown } from 'lucide-react'
+import { ArrowsDownUpIcon } from '@phosphor-icons/react'
 import {
   Select,
   SelectContent,
@@ -35,7 +35,7 @@ export function ExploreSortSelect({ value }: Props) {
         className="w-full sm:min-w-44"
         aria-label="Sort tier lists by"
       >
-        <ArrowUpDown
+        <ArrowsDownUpIcon
           aria-hidden="true"
           className={
             isFiltered

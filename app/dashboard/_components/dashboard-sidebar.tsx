@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { motion } from 'motion/react'
-import { ChevronLeft } from 'lucide-react'
+import { CaretLeftIcon } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { sidebarVariants, springTransition } from '@/lib/motion-variants'
 import { useUIStore } from '@/lib/stores/ui'
@@ -54,7 +54,7 @@ export function DashboardSidebar({ user }: { user: SidebarUser }) {
               transition={springTransition}
               className="flex items-center justify-center"
             >
-              <ChevronLeft size={16} strokeWidth={1.5} />
+              <CaretLeftIcon weight="bold" size={16} />
             </motion.span>
           </Button>
         </div>

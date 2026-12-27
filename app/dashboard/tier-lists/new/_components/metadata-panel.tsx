@@ -3,15 +3,15 @@
 import { useRef, useState, useTransition } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
-  Check,
-  ChevronDown,
-  ChevronsUpDown,
-  Globe,
-  ImagePlus,
-  Loader2,
-  Lock,
-  X,
-} from 'lucide-react'
+  CheckIcon,
+  CaretDownIcon,
+  CaretUpDownIcon,
+  GlobeIcon,
+  ImageIcon,
+  CircleNotchIcon,
+  LockIcon,
+  XIcon,
+} from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import {
   Popover,
@@ -51,8 +51,8 @@ import type { UserCategoryPreset } from '@/lib/queries/user-category-presets'
 const ACCEPT = ALLOWED_IMAGE_TYPES.join(',')
 
 const VISIBILITY_OPTIONS = [
-  { value: true, label: 'Public', Icon: Globe },
-  { value: false, label: 'Private', Icon: Lock },
+  { value: true, label: 'Public', Icon: GlobeIcon },
+  { value: false, label: 'Private', Icon: LockIcon },
 ] as const
 
 export function MetadataPanel({
@@ -211,7 +211,8 @@ export function MetadataPanel({
               >
                 {metadata.category || 'Pick a category'}
               </span>
-              <ChevronsUpDown
+              <CaretUpDownIcon
+                weight="bold"
                 size={14}
                 className="opacity-50"
                 aria-hidden="true"
@@ -266,7 +267,8 @@ export function MetadataPanel({
                           onSelect={selectCategory}
                         >
                           {preset}
-                          <Check
+                          <CheckIcon
+                            weight="bold"
                             className={cn(
                               'ml-auto opacity-0',
                               metadata.category === preset && 'opacity-100'
@@ -290,7 +292,8 @@ export function MetadataPanel({
                             className="group"
                           >
                             <span className="flex-1">{preset.name}</span>
-                            <Check
+                            <CheckIcon
+                              weight="bold"
                               className={cn(
                                 'shrink-0 opacity-0',
                                 metadata.category === preset.name &&
@@ -307,7 +310,11 @@ export function MetadataPanel({
                               }}
                               className="ml-1 shrink-0 rounded opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:text-destructive focus-visible:opacity-100"
                             >
-                              <X size={12} aria-hidden="true" />
+                              <XIcon
+                                weight="bold"
+                                size={12}
+                                aria-hidden="true"
+                              />
                             </button>
                           </CommandItem>
                         ))}
@@ -367,7 +374,7 @@ export function MetadataPanel({
                     className="absolute top-1 right-1 rounded bg-background/80 p-0.5 text-muted-foreground hover:text-foreground"
                     aria-label="Remove cover"
                   >
-                    <X size={14} aria-hidden="true" />
+                    <XIcon weight="bold" size={14} aria-hidden="true" />
                   </motion.button>
                 </motion.div>
               </motion.div>
@@ -388,13 +395,14 @@ export function MetadataPanel({
                   disabled={isUploadingCover}
                 >
                   {isUploadingCover ? (
-                    <Loader2
+                    <CircleNotchIcon
+                      weight="bold"
                       size={14}
                       className="animate-spin motion-reduce:animate-none"
                       aria-hidden="true"
                     />
                   ) : (
-                    <ImagePlus size={14} aria-hidden="true" />
+                    <ImageIcon size={14} aria-hidden="true" />
                   )}
                   {isUploadingCover ? 'Uploading…' : 'Upload cover'}
                 </Button>
@@ -442,7 +450,8 @@ export function MetadataPanel({
             />
           }
         >
-          <ChevronDown
+          <CaretDownIcon
+            weight="bold"
             size={12}
             className="[[data-open]_&]:rotate-180"
             aria-hidden="true"

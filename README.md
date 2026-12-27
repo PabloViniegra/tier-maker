@@ -74,7 +74,7 @@ A modern web platform for creating, customizing, and sharing tier lists. Rank an
 | Package Manager | pnpm                                             |
 | Testing         | Vitest, Testing Library                          |
 | Linting         | ESLint, Prettier                                 |
-| Icons           | Lucide React                                     |
+| Icons           | Phosphor Icons (duotone)                         |
 
 ---
 

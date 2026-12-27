@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { toast } from 'sonner'
 import { DragDropContext } from '@hello-pangea/dnd'
-import { Plus } from 'lucide-react'
+import { PlusIcon } from '@phosphor-icons/react'
 import {
   useTierEditor,
   initialState,
@@ -333,9 +333,9 @@ function PageDropOverlay() {
       className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm"
     >
       <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-primary bg-surface px-10 py-8 shadow-overlay">
-        <Plus
+        <PlusIcon
+          weight="bold"
           size={28}
-          strokeWidth={1.5}
           className="text-primary-text"
           aria-hidden="true"
         />

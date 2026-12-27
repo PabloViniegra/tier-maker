@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { ViewTransition } from 'react'
-import { Plus } from 'lucide-react'
+import { PlusIcon } from '@phosphor-icons/react/ssr'
 
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
@@ -26,7 +26,7 @@ export default function TierListsIndexPage() {
           href="/dashboard/tier-lists/new"
           className={cn(buttonVariants({ size: 'sm' }), 'gap-1.5')}
         >
-          <Plus size={14} strokeWidth={1.5} />
+          <PlusIcon weight="bold" size={14} aria-hidden="true" />
           New Tier List
         </Link>
       </div>

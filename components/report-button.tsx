@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
-import { Flag, Loader2 } from 'lucide-react'
+import { FlagIcon, CircleNotchIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { ActionTooltip } from '@/components/action-tooltip'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -60,7 +60,7 @@ export function ReportButton({ templateId, isAuthenticated }: Props) {
             triggerClassName
           )}
         >
-          <Flag size={14} aria-hidden="true" />
+          <FlagIcon size={14} aria-hidden="true" />
         </Link>
       </ActionTooltip>
     )
@@ -113,7 +113,7 @@ export function ReportButton({ templateId, isAuthenticated }: Props) {
             />
           }
         >
-          <Flag size={14} aria-hidden="true" />
+          <FlagIcon size={14} aria-hidden="true" />
         </DialogTrigger>
       </ActionTooltip>
       <DialogContent>
@@ -174,7 +174,8 @@ export function ReportButton({ templateId, isAuthenticated }: Props) {
               aria-busy={isPending}
             >
               {isPending && (
-                <Loader2
+                <CircleNotchIcon
+                  weight="bold"
                   className="animate-spin motion-reduce:animate-none"
                   aria-hidden="true"
                 />

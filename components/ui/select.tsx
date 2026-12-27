@@ -4,7 +4,7 @@ import * as React from 'react'
 import { Select as SelectPrimitive } from '@base-ui/react/select'
 
 import { cn } from '@/lib/utils'
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from 'lucide-react'
+import { CaretDownIcon, CheckIcon, CaretUpIcon } from '@phosphor-icons/react'
 
 const Select = SelectPrimitive.Root
 
@@ -49,7 +49,7 @@ function SelectTrigger({
       {children}
       <SelectPrimitive.Icon
         render={
-          <ChevronDownIcon className="pointer-events-none size-3.5 text-muted-foreground motion-safe:transition-[rotate] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)] in-data-popup-open:rotate-180" />
+          <CaretDownIcon weight="bold" className="pointer-events-none size-3.5 text-muted-foreground motion-safe:transition-[rotate] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)] in-data-popup-open:rotate-180" />
         }
       />
     </SelectPrimitive.Trigger>
@@ -136,7 +136,7 @@ function SelectItem({
           <span className="pointer-events-none absolute right-2 flex size-3.5 items-center justify-center text-primary-text" />
         }
       >
-        <CheckIcon className="pointer-events-none" />
+        <CheckIcon weight="bold" className="pointer-events-none" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )
@@ -168,7 +168,7 @@ function SelectScrollUpButton({
       )}
       {...props}
     >
-      <ChevronUpIcon />
+      <CaretUpIcon weight="bold" />
     </SelectPrimitive.ScrollUpArrow>
   )
 }
@@ -186,7 +186,7 @@ function SelectScrollDownButton({
       )}
       {...props}
     >
-      <ChevronDownIcon />
+      <CaretDownIcon weight="bold" />
     </SelectPrimitive.ScrollDownArrow>
   )
 }

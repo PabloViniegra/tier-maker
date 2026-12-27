@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { Menu } from 'lucide-react'
+import { ListIcon } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '@/components/ui/button'
 import {
@@ -37,7 +37,7 @@ export function MobileTopBar({ user }: { user: SidebarUser }) {
           )}
           aria-label="Open navigation"
         >
-          <Menu size={16} strokeWidth={1.5} aria-hidden="true" />
+          <ListIcon weight="bold" size={16} aria-hidden="true" />
         </SheetTrigger>
         <SheetContent
           side="left"

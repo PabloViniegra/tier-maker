@@ -4,14 +4,14 @@ import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
-  ArrowRight,
-  Heart,
-  Link as LinkIcon,
-  Loader2,
-  MoreVertical,
-  Pencil,
-  Trash2,
-} from 'lucide-react'
+  ArrowRightIcon,
+  HeartIcon,
+  LinkIcon,
+  CircleNotchIcon,
+  DotsThreeVerticalIcon,
+  PencilSimpleIcon,
+  TrashIcon,
+} from '@phosphor-icons/react'
 import { getInitials, getCategoryGradient } from '@/lib/utils/cover-placeholder'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -132,11 +132,15 @@ export function TierListCard({
                 className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 aria-label={`Options for ${title}`}
               >
-                <MoreVertical size={12} aria-hidden="true" />
+                <DotsThreeVerticalIcon
+                  weight="bold"
+                  size={12}
+                  aria-hidden="true"
+                />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-[7rem]">
                 <DropdownMenuItem render={<Link href={editHref} />}>
-                  <Pencil size={13} />
+                  <PencilSimpleIcon size={13} />
                   Edit
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -165,7 +169,7 @@ export function TierListCard({
                   variant="destructive"
                   onClick={() => setDialogOpen(true)}
                 >
-                  <Trash2 size={13} />
+                  <TrashIcon size={13} />
                   Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -184,7 +188,7 @@ export function TierListCard({
             </span>
             {likeCount !== undefined && (
               <span className="flex items-center gap-0.5 text-xs text-muted-foreground">
-                <Heart size={10} aria-hidden="true" />
+                <HeartIcon size={10} aria-hidden="true" />
                 {likeCount}
                 <span className="sr-only">likes</span>
               </span>
@@ -199,7 +203,7 @@ export function TierListCard({
             )}
           >
             Open
-            <ArrowRight size={12} aria-hidden="true" />
+            <ArrowRightIcon size={12} aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -253,7 +257,8 @@ export function TierListCard({
               }}
             >
               {isPending && (
-                <Loader2
+                <CircleNotchIcon
+                  weight="bold"
                   className="animate-spin motion-reduce:animate-none"
                   aria-hidden="true"
                 />

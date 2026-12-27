@@ -2,7 +2,7 @@
 
 import { Droppable, Draggable } from '@hello-pangea/dnd'
 import { motion } from 'motion/react'
-import { X, Loader2 } from 'lucide-react'
+import { XIcon, CircleNotchIcon } from '@phosphor-icons/react'
 import { useTierEditor } from '@/lib/stores/tier-editor'
 import { BANK_DROPPABLE } from '@/lib/hooks/tier-dnd-constants'
 import { useSideBank } from '@/lib/hooks/use-side-bank'
@@ -124,7 +124,8 @@ export function ItemBankStrip({
                           </Tooltip>
                         ) : item.status === 'uploading' ? (
                           <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                            <Loader2
+                            <CircleNotchIcon
+                              weight="bold"
                               size={14}
                               className="animate-spin motion-reduce:animate-none"
                               aria-hidden="true"
@@ -132,7 +133,7 @@ export function ItemBankStrip({
                           </div>
                         ) : (
                           <div className="flex h-full w-full items-center justify-center bg-destructive/20 text-destructive">
-                            <X size={14} aria-hidden="true" />
+                            <XIcon weight="bold" size={14} aria-hidden="true" />
                           </div>
                         )}
                         {canRemove && (
@@ -152,7 +153,7 @@ export function ItemBankStrip({
                             className="absolute top-0 right-0 rounded bg-background/80 p-0.5 text-muted-foreground hover:text-foreground"
                             aria-label={`Remove ${item.label}`}
                           >
-                            <X size={10} aria-hidden="true" />
+                            <XIcon weight="bold" size={10} aria-hidden="true" />
                           </motion.button>
                         )}
                       </motion.div>

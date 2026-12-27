@@ -4,6 +4,7 @@ import localFont from 'next/font/local'
 
 import './globals.css'
 import { ThemeProvider } from '@/components/theme-provider'
+import { IconProvider } from '@/components/icon-provider'
 import { MotionProvider } from '@/components/motion-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { CookieBanner } from '@/components/cookie-banner'
@@ -89,9 +90,11 @@ export default function RootLayout({
         </a>
         <MotionProvider>
           <ThemeProvider>
-            {children}
-            <Toaster />
-            <CookieBanner />
+            <IconProvider>
+              {children}
+              <Toaster />
+              <CookieBanner />
+            </IconProvider>
           </ThemeProvider>
         </MotionProvider>
       </body>

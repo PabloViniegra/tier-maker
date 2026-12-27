@@ -1,7 +1,7 @@
 import { ViewTransition } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Heart } from 'lucide-react'
+import { HeartIcon } from '@phosphor-icons/react/ssr'
 import { Badge } from '@/components/ui/badge'
 import { LikeButton } from '@/components/like-button'
 import { RelativeDate } from '@/components/relative-date'
@@ -173,7 +173,7 @@ export function ExploreCard({
           </div>
           {isOwner ? (
             <span className="flex items-center gap-0.5 text-xs text-muted-foreground tabular-nums">
-              <Heart size={12} aria-hidden="true" />
+              <HeartIcon weight="duotone" size={12} aria-hidden="true" />
               {likeCount}
               <span className="sr-only">likes</span>
             </span>

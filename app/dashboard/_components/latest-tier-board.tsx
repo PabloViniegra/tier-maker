@@ -4,7 +4,7 @@ import { ViewTransition } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { motion } from 'motion/react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRightIcon } from '@phosphor-icons/react'
 
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
@@ -88,7 +88,7 @@ export function LatestTierBoard({
             : ranked === 0
               ? 'Start ranking'
               : 'Open tier list'}
-          <ArrowRight size={14} strokeWidth={1.5} aria-hidden="true" />
+          <ArrowRightIcon size={14} aria-hidden="true" />
         </Link>
       </header>
 

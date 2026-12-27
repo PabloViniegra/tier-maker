@@ -9,7 +9,11 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { AnimatePresence, motion, type PanInfo } from 'motion/react'
-import { ImageDown, RotateCcw, Undo2 } from 'lucide-react'
+import {
+  DownloadSimpleIcon,
+  ArrowCounterClockwiseIcon,
+  ArrowUUpLeftIcon,
+} from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { rankLabelTextColor } from '@/lib/utils/rank-label'
@@ -406,19 +410,19 @@ export function HeroDemo() {
               onClick={reset}
               disabled={board.length === 0}
             >
-              <RotateCcw aria-hidden="true" />
+              <ArrowCounterClockwiseIcon aria-hidden="true" />
               Reset
             </Button>
           ) : null}
           <Button variant="outline" size="xs" onClick={toggleExport}>
             {mode === 'edit' ? (
               <>
-                <ImageDown aria-hidden="true" />
+                <DownloadSimpleIcon aria-hidden="true" />
                 Preview export
               </>
             ) : (
               <>
-                <Undo2 aria-hidden="true" />
+                <ArrowUUpLeftIcon aria-hidden="true" />
                 Back to editing
               </>
             )}

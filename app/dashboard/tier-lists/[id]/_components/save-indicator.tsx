@@ -1,7 +1,11 @@
 'use client'
 
 import { motion, AnimatePresence } from 'motion/react'
-import { Check, Loader2, AlertCircle } from 'lucide-react'
+import {
+  CheckIcon,
+  CircleNotchIcon,
+  WarningCircleIcon,
+} from '@phosphor-icons/react'
 import { statusFadeVariants } from '@/lib/motion-variants'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -14,7 +18,8 @@ const CONFIG = {
   saving: {
     label: 'Saving…',
     icon: (
-      <Loader2
+      <CircleNotchIcon
+        weight="bold"
         size={12}
         className="animate-spin motion-reduce:animate-none"
         aria-hidden="true"
@@ -24,12 +29,12 @@ const CONFIG = {
   },
   saved: {
     label: 'Saved',
-    icon: <Check size={12} aria-hidden="true" />,
+    icon: <CheckIcon weight="bold" size={12} aria-hidden="true" />,
     className: 'text-emerald-500',
   },
   error: {
     label: 'Save failed',
-    icon: <AlertCircle size={12} aria-hidden="true" />,
+    icon: <WarningCircleIcon size={12} aria-hidden="true" />,
     className: 'text-destructive',
   },
 }

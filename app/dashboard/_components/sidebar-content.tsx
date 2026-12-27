@@ -2,7 +2,14 @@
 
 import Link from 'next/link'
 import { motion } from 'motion/react'
-import { Compass, ChevronRight, LayoutDashboard, List, Plus, User } from 'lucide-react'
+import {
+  CompassIcon,
+  CaretRightIcon,
+  SquaresFourIcon,
+  ListBulletsIcon,
+  PlusIcon,
+  UserIcon,
+} from '@phosphor-icons/react'
 import { TierMakerIcon } from '@/components/tier-maker-icon'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '@/components/ui/button'
@@ -26,16 +33,15 @@ type NavItem = {
   href: string
   icon: React.ComponentType<{
     size?: number
-    strokeWidth?: number
     className?: string
   }>
 }
 
 export const navItems: NavItem[] = [
-  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'My Tier Lists', href: '/dashboard/tier-lists', icon: List },
-  { label: 'Explore', href: '/dashboard/explore', icon: Compass },
-  { label: 'Profile', href: '/dashboard/profile', icon: User },
+  { label: 'Dashboard', href: '/dashboard', icon: SquaresFourIcon },
+  { label: 'My Tier Lists', href: '/dashboard/tier-lists', icon: ListBulletsIcon },
+  { label: 'Explore', href: '/dashboard/explore', icon: CompassIcon },
+  { label: 'Profile', href: '/dashboard/profile', icon: UserIcon },
 ]
 
 export function getInitials(name: string | null, email: string): string {
@@ -94,7 +100,7 @@ export function SidebarNav({
                 aria-label="Create Tier List"
                 className={createClassName}
               >
-                <Plus size={16} strokeWidth={1.5} />
+                <PlusIcon weight="bold" size={16} />
               </Link>
             }
           />
@@ -106,7 +112,7 @@ export function SidebarNav({
           prefetch={true}
           className={createClassName}
         >
-          <Plus size={16} strokeWidth={1.5} />
+          <PlusIcon weight="bold" size={16} />
           Create Tier List
         </Link>
       )}
@@ -129,7 +135,6 @@ export function SidebarNav({
           <span className="flex items-center gap-2">
             <Icon
               size={16}
-              strokeWidth={1.5}
               className={cn(isActive && 'text-primary-text')}
             />
             {!collapsed && (
@@ -218,7 +223,7 @@ export function SidebarUserProfile({
               variants={hoverRevealVariants}
               className="ml-auto shrink-0 text-muted-foreground"
             >
-              <ChevronRight size={14} strokeWidth={1.5} aria-hidden="true" />
+              <CaretRightIcon weight="bold" size={14} aria-hidden="true" />
             </motion.span>
           )}
         </Link>
