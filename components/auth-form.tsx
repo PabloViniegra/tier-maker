@@ -84,7 +84,7 @@ function PasswordInput({
         </Button>
       </div>
       {error && (
-        <p id={errorId} className="mt-1 text-xs text-destructive" role="alert">
+        <p id={errorId} className="text-xs text-destructive" role="alert">
           {error}
         </p>
       )}
@@ -206,7 +206,8 @@ export function LoginForm() {
           <Link
             href="/forgot-password"
             className={cn(
-              'inline-flex min-h-8 items-center text-sm [@media(pointer:coarse)]:min-h-11',
+              // Negative margin stops the taller tap area from stretching the label row; the input covers its lower edge.
+              '-my-2.25 inline-flex min-h-8 items-center text-sm [@media(pointer:coarse)]:-my-3.75 [@media(pointer:coarse)]:min-h-11',
               credentialsError
                 ? 'font-medium text-foreground underline underline-offset-4'
                 : 'text-muted-foreground hover:text-foreground'
@@ -471,7 +472,7 @@ export function RegisterForm() {
             <Label htmlFor="new-password">Password</Label>
             <span
               id="new-password-hint"
-              className="text-xs text-muted-foreground"
+              className="text-xs leading-none text-muted-foreground"
             >
               At least 8 characters
             </span>

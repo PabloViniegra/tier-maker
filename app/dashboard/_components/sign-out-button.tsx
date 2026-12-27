@@ -26,7 +26,6 @@ export function SignOutButton({
   return (
     <Button
       variant="ghost"
-      size="sm"
       className={cn(
         'text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/15',
         className
@@ -34,7 +33,7 @@ export function SignOutButton({
       onClick={handleSignOut}
       {...props}
     >
-      <LogOut size={14} strokeWidth={1.5} />
+      <LogOut size={16} strokeWidth={1.5} />
       {!iconOnly && 'Sign out'}
     </Button>
   )

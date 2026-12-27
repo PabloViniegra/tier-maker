@@ -13,6 +13,7 @@ export function ThemeToggleButton() {
     <Button
       variant="ghost"
       size="icon"
+      className="[@media(pointer:coarse)]:size-11"
       aria-label="Toggle theme"
       onClick={toggleTheme}
     >

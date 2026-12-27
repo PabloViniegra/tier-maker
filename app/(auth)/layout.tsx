@@ -45,14 +45,14 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
         className="flex w-full flex-col items-center justify-center bg-background p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:w-1/2 lg:p-12"
       >
         <div className="w-full max-w-sm">
-          <AuthTierPreview compact className="mb-6 lg:hidden" />
-          <Wordmark className="mb-8 lg:hidden" />
+          <Wordmark className="mb-6 lg:hidden" />
           <FadeUp
             onMount
             className="rounded-lg border border-border bg-card p-6 lg:border-0 lg:bg-transparent lg:p-0"
           >
             {children}
           </FadeUp>
+          <AuthTierPreview compact className="mt-8 lg:hidden" />
         </div>
       </main>
     </div>

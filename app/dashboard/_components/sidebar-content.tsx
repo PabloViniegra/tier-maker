@@ -6,13 +6,12 @@ import { Compass, ChevronRight, LayoutDashboard, List, Plus, User } from 'lucide
 import { TierMakerIcon } from '@/components/tier-maker-icon'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { hoverRevealVariants, springTransition } from '@/lib/motion-variants'
+import { hoverRevealVariants } from '@/lib/motion-variants'
 import { SignOutButton } from './sign-out-button'
 import { ThemeToggleButton } from './theme-toggle-button'
 
@@ -36,6 +35,7 @@ export const navItems: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { label: 'My Tier Lists', href: '/dashboard/tier-lists', icon: List },
   { label: 'Explore', href: '/dashboard/explore', icon: Compass },
+  { label: 'Profile', href: '/dashboard/profile', icon: User },
 ]
 
 export function getInitials(name: string | null, email: string): string {
@@ -72,31 +72,45 @@ export function SidebarNav({
   pathname: string
   collapsed: boolean
 }) {
-  const profileActive = pathname === '/dashboard/profile'
-  const profileClass = cn(
-    buttonVariants({ variant: 'outline', size: 'sm' }),
-    'w-full',
-    collapsed ? 'justify-center' : 'justify-start gap-2',
-    profileActive && 'bg-muted'
-  )
-  const profileLink = (
-    <Link
-      href="/dashboard/profile"
-      prefetch={true}
-      aria-label={collapsed ? 'Profile' : undefined}
-      aria-current={profileActive ? 'page' : undefined}
-      className={profileClass}
-    >
-      <User size={14} strokeWidth={1.5} />
-      {!collapsed && 'Profile'}
-    </Link>
+  const createClassName = cn(
+    buttonVariants({ variant: 'default' }),
+    'mb-2 h-9 w-full [@media(pointer:coarse)]:h-11',
+    collapsed ? 'px-0' : 'justify-start gap-2 px-2.75'
   )
 
   return (
     <nav
       aria-label="Primary navigation"
-      className="flex flex-1 flex-col gap-1 p-2"
+      className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2"
     >
+      {collapsed ? (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Link
+                data-testid="create-tier-list-trigger"
+                href="/dashboard/tier-lists/new"
+                prefetch={true}
+                aria-label="Create Tier List"
+                className={createClassName}
+              >
+                <Plus size={16} strokeWidth={1.5} />
+              </Link>
+            }
+          />
+          <TooltipContent side="right">Create Tier List</TooltipContent>
+        </Tooltip>
+      ) : (
+        <Link
+          href="/dashboard/tier-lists/new"
+          prefetch={true}
+          className={createClassName}
+        >
+          <Plus size={16} strokeWidth={1.5} />
+          Create Tier List
+        </Link>
+      )}
+
       {navItems.map(({ label, href, icon: Icon }) => {
         const isActive =
           href === '/dashboard'
@@ -104,38 +118,26 @@ export function SidebarNav({
             : pathname.startsWith(href)
 
         const linkClassName = cn(
-          'relative flex min-h-9 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring',
+          'flex min-h-9 shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring [@media(pointer:coarse)]:min-h-11',
           collapsed && 'justify-center px-0',
           isActive
-            ? 'text-foreground'
+            ? 'bg-muted text-foreground'
             : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground'
         )
 
         const linkInner = (
-          <>
-            {isActive && (
-              <motion.span
-                layoutId="sidebar-active-bg"
-                className="pointer-events-none absolute inset-0 rounded-md bg-muted"
-                transition={springTransition}
-              />
+          <span className="flex items-center gap-2">
+            <Icon
+              size={16}
+              strokeWidth={1.5}
+              className={cn(isActive && 'text-primary-text')}
+            />
+            {!collapsed && (
+              <span data-testid="nav-label" className="whitespace-nowrap">
+                {label}
+              </span>
             )}
-            {isActive && (
-              <span className="pointer-events-none absolute inset-y-1.5 left-0 w-0.5 rounded-r-sm bg-primary" />
-            )}
-            <span className="relative flex items-center gap-2">
-              <Icon
-                size={15}
-                strokeWidth={1.5}
-                className={cn(isActive && 'text-primary-text')}
-              />
-              {!collapsed && (
-                <span data-testid="nav-label" className="whitespace-nowrap">
-                  {label}
-                </span>
-              )}
-            </span>
-          </>
+          </span>
         )
 
         if (collapsed) {
@@ -171,53 +173,6 @@ export function SidebarNav({
           </Link>
         )
       })}
-
-      <div className="my-1">
-        <Separator />
-      </div>
-
-      {collapsed ? (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Link
-                data-testid="create-tier-list-trigger"
-                href="/dashboard/tier-lists/new"
-                prefetch={true}
-                aria-label="Create Tier List"
-                className={cn(
-                  buttonVariants({ variant: 'default', size: 'sm' }),
-                  'w-full justify-center'
-                )}
-              >
-                <Plus size={14} strokeWidth={1.5} />
-              </Link>
-            }
-          />
-          <TooltipContent side="right">Create Tier List</TooltipContent>
-        </Tooltip>
-      ) : (
-        <Link
-          href="/dashboard/tier-lists/new"
-          prefetch={true}
-          className={cn(
-            buttonVariants({ variant: 'default', size: 'sm' }),
-            'w-full justify-start gap-2'
-          )}
-        >
-          <Plus size={14} strokeWidth={1.5} />
-          Create Tier List
-        </Link>
-      )}
-
-      {collapsed ? (
-        <Tooltip>
-          <TooltipTrigger render={profileLink} />
-          <TooltipContent side="right">Profile</TooltipContent>
-        </Tooltip>
-      ) : (
-        profileLink
-      )}
     </nav>
   )
 }
@@ -230,7 +185,7 @@ export function SidebarUserProfile({
   collapsed: boolean
 }) {
   return (
-    <div className="border-t border-border p-3">
+    <div className="border-t border-border p-2">
       <motion.div initial="rest" whileHover="hover" className="min-w-0">
         <Link
           href="/dashboard/profile"
@@ -269,19 +224,25 @@ export function SidebarUserProfile({
         </Link>
       </motion.div>
       <div
-        className={cn('mt-2 flex items-center gap-1', collapsed && 'flex-col')}
+        className={cn('mt-1 flex items-center gap-1', collapsed && 'flex-col')}
       >
-        <ThemeToggleButton />
         {collapsed ? (
           <Tooltip>
             <TooltipTrigger
-              render={<SignOutButton iconOnly aria-label="Sign out" />}
+              render={
+                <SignOutButton
+                  iconOnly
+                  aria-label="Sign out"
+                  className="size-8 p-0 [@media(pointer:coarse)]:size-11"
+                />
+              }
             />
             <TooltipContent side="right">Sign out</TooltipContent>
           </Tooltip>
         ) : (
-          <SignOutButton className="w-full flex-1" />
+          <SignOutButton className="flex-1 justify-start gap-2 px-2.75 [@media(pointer:coarse)]:h-11" />
         )}
+        <ThemeToggleButton />
       </div>
     </div>
   )

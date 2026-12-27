@@ -107,6 +107,14 @@ describe('SidebarNav', () => {
     ).toBeTruthy()
   })
 
+  it('places Create Tier List before every nav item', () => {
+    render(<SidebarNav pathname="/dashboard" collapsed={false} />)
+    expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual([
+      'Create Tier List',
+      ...navItems.map((item) => item.label),
+    ])
+  })
+
   it('marks the Profile action current on /dashboard/profile', () => {
     render(<SidebarNav pathname="/dashboard/profile" collapsed={false} />)
     expect(screen.getByRole('link', { name: /^profile$/i })).toHaveAttribute(

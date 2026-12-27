@@ -7,6 +7,7 @@ import { ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { sidebarVariants, springTransition } from '@/lib/motion-variants'
 import { useUIStore } from '@/lib/stores/ui'
+import { Button } from '@/components/ui/button'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import {
   SidebarLogo,
@@ -31,39 +32,35 @@ export function DashboardSidebar({ user }: { user: SidebarUser }) {
         animate={collapsed ? 'collapsed' : 'expanded'}
         initial={false}
         transition={springTransition}
-        className="relative hidden shrink-0 flex-col overflow-visible border-r border-border bg-surface md:flex"
+        className="sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-border bg-surface md:flex"
       >
-        {/* inner wrapper clips content during animation; aside stays overflow-visible for toggle */}
-        <div className="flex flex-1 flex-col overflow-hidden">
-          <div
-            className={cn(
-              'flex h-12 items-center border-b border-border px-4',
-              collapsed ? 'justify-center px-0' : 'gap-2'
-            )}
+        <div
+          className={cn(
+            'flex h-12 shrink-0 items-center border-b border-border',
+            collapsed ? 'justify-center' : 'justify-between pr-2 pl-4.5'
+          )}
+        >
+          {!collapsed && <SidebarLogo showWordmark />}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleSidebar}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            className="text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground aria-expanded:hover:bg-muted aria-expanded:hover:text-foreground [@media(pointer:coarse)]:size-11"
           >
-            <SidebarLogo showWordmark={!collapsed} />
-          </div>
-
-          <SidebarNav pathname={pathname} collapsed={collapsed} />
-          <SidebarUserProfile user={user} collapsed={collapsed} />
+            <motion.span
+              animate={{ rotate: collapsed ? 180 : 0 }}
+              transition={springTransition}
+              className="flex items-center justify-center"
+            >
+              <ChevronLeft size={16} strokeWidth={1.5} />
+            </motion.span>
+          </Button>
         </div>
 
-        {/* right-edge collapse toggle */}
-        <button
-          type="button"
-          onClick={toggleSidebar}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!collapsed}
-          className="absolute top-2.5 -right-3 z-10 flex size-7 items-center justify-center rounded-md border border-border bg-surface text-muted-foreground shadow-overlay transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring"
-        >
-          <motion.span
-            animate={{ rotate: collapsed ? 180 : 0 }}
-            transition={springTransition}
-            className="flex items-center justify-center"
-          >
-            <ChevronLeft size={12} strokeWidth={2} />
-          </motion.span>
-        </button>
+        <SidebarNav pathname={pathname} collapsed={collapsed} />
+        <SidebarUserProfile user={user} collapsed={collapsed} />
       </motion.aside>
     </TooltipProvider>
   )

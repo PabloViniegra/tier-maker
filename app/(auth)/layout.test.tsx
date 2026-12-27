@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 
 import AuthLayout from './layout'
 
@@ -47,6 +47,25 @@ describe('AuthLayout', () => {
     expect(screen.getAllByText('Arrival').length).toBeGreaterThan(0)
     expect(screen.queryByText('Parasite')).not.toBeInTheDocument()
     expect(screen.queryByText('Dune')).not.toBeInTheDocument()
+  })
+
+  it('puts the form between the wordmark and the preview in the main column', () => {
+    render(
+      <AuthLayout>
+        <p>child</p>
+      </AuthLayout>
+    )
+    const main = within(screen.getByRole('main'))
+    const form = main.getByText('child')
+    expect(
+      main
+        .getByRole('link', { name: /tier maker/i })
+        .compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(
+      form.compareDocumentPosition(main.getByText('Interstellar')) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
   })
 
   it('renders the artwork as a decorative image', () => {
