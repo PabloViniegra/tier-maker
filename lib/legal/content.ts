@@ -59,7 +59,7 @@ export const privacySections: LegalSection[] = [
   {
     title: '3. Cookies and local storage',
     content:
-      'We use a session cookie to keep you signed in. Your theme preference and your draft tier edits are stored in your browser so that you do not lose work between page loads.',
+      'We use a session cookie to keep you signed in. Your theme preference is stored in your browser. If you accept browser storage, the tier lists you fill in on Explore, and a random identifier if you are not signed in, are also stored there so that you do not lose work between page loads.',
   },
   {
     title: '4. How we use your information',

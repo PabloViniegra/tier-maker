@@ -14,6 +14,7 @@ import { useConsentPending } from '@/lib/hooks/use-consent-pending'
 import { DRAG_HANDLE_INSTRUCTIONS } from '@/lib/hooks/tier-dnd-constants'
 import { useTierDnd } from '@/lib/hooks/use-tier-dnd'
 import { cn } from '@/lib/utils'
+import { unwrapAction } from '@/lib/action-result'
 import { createSerializedSaver } from '@/lib/utils/serialized-save'
 import { TierBoard } from '@/app/dashboard/tier-lists/new/_components/tier-board'
 import { tierBoardTransitionName } from '@/lib/utils/view-transitions'
@@ -35,6 +36,7 @@ type Props = {
 export function TierListEditor({ id, data }: Props) {
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const boardRef = useRef<HTMLElement>(null)
+  const saveNowRef = useRef<() => void>(() => undefined)
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [savedSnapshot, setSavedSnapshot] = useState(() =>
     serializeEditorState(editorSnapshotFromSeed(data))
@@ -51,9 +53,38 @@ export function TierListEditor({ id, data }: Props) {
     let debounceTimer: ReturnType<typeof setTimeout> | null = null
     const saver = createSerializedSaver(
       async (payload: ReturnType<typeof buildUpdatePayload>) => {
-        await updateTierListAction(id, payload)
+        await unwrapAction(
+          updateTierListAction(id, payload),
+          'Could not save your changes'
+        )
       }
     )
+
+    async function saveNow() {
+      if (debounceTimer) clearTimeout(debounceTimer)
+      debounceTimer = null
+      const state = useTierEditor.getState()
+      if (hasPendingUploads(state)) return
+      setSaveState('saving')
+      try {
+        await saver(buildUpdatePayload(state))
+        const latestState = useTierEditor.getState()
+        if (
+          JSON.stringify(buildUpdatePayload(latestState)) ===
+          JSON.stringify(buildUpdatePayload(state))
+        ) {
+          setSavedSnapshot(serializeEditorState(latestState))
+        }
+        setSaveState('saved')
+        if (savedTimerRef.current) clearTimeout(savedTimerRef.current)
+        savedTimerRef.current = setTimeout(() => setSaveState('idle'), 2000)
+      } catch (err) {
+        setSaveState('error')
+        const message = err instanceof Error ? err.message : 'Save failed'
+        toast.error(message)
+      }
+    }
+    saveNowRef.current = saveNow
 
     const raf = requestAnimationFrame(() => {
       seeded = true
@@ -67,28 +98,7 @@ export function TierListEditor({ id, data }: Props) {
         savedTimerRef.current = null
       }
       setSaveState('saving')
-      debounceTimer = setTimeout(async () => {
-        debounceTimer = null
-        const state = useTierEditor.getState()
-        if (hasPendingUploads(state)) return
-        try {
-          await saver(buildUpdatePayload(state))
-          const latestState = useTierEditor.getState()
-          if (
-            JSON.stringify(buildUpdatePayload(latestState)) ===
-            JSON.stringify(buildUpdatePayload(state))
-          ) {
-            setSavedSnapshot(serializeEditorState(latestState))
-          }
-          setSaveState('saved')
-          if (savedTimerRef.current) clearTimeout(savedTimerRef.current)
-          savedTimerRef.current = setTimeout(() => setSaveState('idle'), 2000)
-        } catch (err) {
-          setSaveState('error')
-          const message = err instanceof Error ? err.message : 'Save failed'
-          toast.error(message)
-        }
-      }, 1500)
+      debounceTimer = setTimeout(saveNow, 1500)
     })
 
     return () => {
@@ -128,7 +138,7 @@ export function TierListEditor({ id, data }: Props) {
         title={data.title}
         onBack={confirmNavigation}
       >
-        <SaveIndicator state={saveState} />
+        <SaveIndicator state={saveState} onRetry={() => saveNowRef.current()} />
         <ExportButton boardRef={boardRef} title={data.title} />
       </PageHeader>
 

@@ -10,7 +10,8 @@ export const MAX_CATEGORY_LENGTH = 40
 export const MAX_LABEL_LENGTH = 20
 export const MAX_IMAGE_LABEL_LENGTH = 50
 
-export const MAX_FILE_SIZE = 5 * 1024 * 1024
+// Vercel rejects function request bodies over 4.5 MB.
+export const MAX_FILE_SIZE = 4 * 1024 * 1024
 export const ALLOWED_IMAGE_TYPES = [
   'image/jpeg',
   'image/png',
@@ -119,7 +120,7 @@ export const imageUploadSchema = z.object({
     .number()
     .int()
     .nonnegative()
-    .max(MAX_FILE_SIZE, 'Image must be 5 MB or smaller'),
+    .max(MAX_FILE_SIZE, 'Image must be 4 MB or smaller'),
   type: z.enum(ALLOWED_IMAGE_TYPES, {
     message: 'Image must be JPG, PNG, WEBP or GIF',
   }),

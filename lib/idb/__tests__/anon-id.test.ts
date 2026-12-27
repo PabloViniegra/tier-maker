@@ -33,9 +33,17 @@ describe('getOrCreateAnonId — consent accepted', () => {
 })
 
 describe('getOrCreateAnonId — consent pending (no decision yet)', () => {
-  it('generates and stores a UUID (legacy behaviour preserved)', () => {
+  it('returns a stable ID without writing it to localStorage', () => {
     const id = getOrCreateAnonId()
     expect(id).toBeTruthy()
+    expect(getOrCreateAnonId()).toBe(id)
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
+  })
+
+  it('stores the same ID once consent is accepted', () => {
+    const id = getOrCreateAnonId()
+    localStorage.setItem(CONSENT_KEY, 'accepted')
+    expect(getOrCreateAnonId()).toBe(id)
     expect(localStorage.getItem(STORAGE_KEY)).toBe(id)
   })
 })

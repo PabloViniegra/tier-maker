@@ -142,6 +142,20 @@ describe('deleteTierList', () => {
     expect(del).not.toHaveBeenCalled()
   })
 
+  it('succeeds and revalidates when the blob purge fails', async () => {
+    authedSession()
+    mockTemplateFetch([
+      {
+        url: 'https://store.public.blob.vercel-storage.com/tier-items/user-1/a.png',
+      },
+    ])
+    mockOwnedDeletion()
+    asMock(del).mockRejectedValueOnce(new Error('blob service down'))
+
+    await expect(deleteTierList('tpl-1')).resolves.toEqual({ ok: true })
+    expect(revalidatePath).toHaveBeenCalledWith('/dashboard')
+  })
+
   it('propagates database errors', async () => {
     authedSession()
     asMock(db.select).mockReturnValueOnce({

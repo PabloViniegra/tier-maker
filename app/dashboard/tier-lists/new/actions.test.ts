@@ -44,6 +44,10 @@ function setupTransaction(templateId = 'tpl-1') {
   )
 }
 
+function failure(message = /./) {
+  return { ok: false, error: expect.stringMatching(message) }
+}
+
 describe('uploadImagesAction', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -53,27 +57,35 @@ describe('uploadImagesAction', () => {
     anonSession()
     const fd = new FormData()
     fd.append('file', makeFile('x.png', 'image/png', 1024))
-    await expect(uploadImagesAction(fd)).rejects.toThrow(/auth/i)
+    await expect(uploadImagesAction(fd)).resolves.toEqual(
+      failure(/auth/i)
+    )
   })
 
-  it('throws when no file is provided', async () => {
+  it('rejects when no file is provided', async () => {
     authedSession()
     const fd = new FormData()
-    await expect(uploadImagesAction(fd)).rejects.toThrow(/no file/i)
+    await expect(uploadImagesAction(fd)).resolves.toEqual(
+      failure(/no file/i)
+    )
   })
 
   it('rejects unsupported mime types', async () => {
     authedSession()
     const fd = new FormData()
     fd.append('file', makeFile('doc.pdf', 'application/pdf', 1024))
-    await expect(uploadImagesAction(fd)).rejects.toThrow(/image/i)
+    await expect(uploadImagesAction(fd)).resolves.toEqual(
+      failure(/image/i)
+    )
   })
 
-  it('rejects files larger than 5MB', async () => {
+  it('rejects files larger than 4MB', async () => {
     authedSession()
     const fd = new FormData()
-    fd.append('file', makeFile('big.png', 'image/png', 5 * 1024 * 1024 + 1))
-    await expect(uploadImagesAction(fd)).rejects.toThrow(/5 ?mb/i)
+    fd.append('file', makeFile('big.png', 'image/png', 4 * 1024 * 1024 + 1))
+    await expect(uploadImagesAction(fd)).resolves.toEqual(
+      failure(/4 ?mb/i)
+    )
   })
 
   it('rejects files whose content is not an allowed image', async () => {
@@ -81,7 +93,9 @@ describe('uploadImagesAction', () => {
     const fd = new FormData()
     const pdfHeader = Array.from('%PDF-1.7', (c) => c.charCodeAt(0))
     fd.append('file', makeFile('fake.png', 'image/png', 1024, pdfHeader))
-    await expect(uploadImagesAction(fd)).rejects.toThrow(/image/i)
+    await expect(uploadImagesAction(fd)).resolves.toEqual(
+      failure(/image/i)
+    )
     expect(asMock(put)).not.toHaveBeenCalled()
   })
 
@@ -109,7 +123,10 @@ describe('uploadImagesAction', () => {
     fd.append('file', makeFile('x.png', 'image/png', 1024))
     const result = await uploadImagesAction(fd)
 
-    expect(result.url).toBe('https://blob.vercel-storage.com/items/x.png')
+    expect(result).toEqual({
+      ok: true,
+      url: 'https://blob.vercel-storage.com/items/x.png',
+    })
     expect(asMock(put)).toHaveBeenCalledWith(
       expect.stringMatching(/^tier-items\/user-1\/.+\.png$/),
       expect.any(File),
@@ -141,14 +158,16 @@ describe('createTierListAction', () => {
 
   it('requires an authenticated session', async () => {
     anonSession()
-    await expect(createTierListAction(validInput)).rejects.toThrow(/auth/i)
+    await expect(createTierListAction(validInput)).resolves.toEqual(
+      failure(/auth/i)
+    )
   })
 
   it('rejects payloads that fail validation', async () => {
     authedSession()
     await expect(
       createTierListAction({ ...validInput, title: '' })
-    ).rejects.toThrow()
+    ).resolves.toEqual(failure())
   })
 
   it('wraps inserts in a transaction and revalidates the dashboard', async () => {
@@ -178,7 +197,7 @@ describe('createTierListAction', () => {
       ),
     })
 
-    expect(result.id).toBe('tpl-1')
+    expect(result).toEqual({ ok: true, id: 'tpl-1' })
     expect(asMock(db.transaction)).toHaveBeenCalledTimes(1)
     expect(revalidatePath).toHaveBeenCalledWith('/dashboard')
   })
@@ -212,28 +231,30 @@ describe('createTierListAction', () => {
     )
   })
 
-  it('retries with a -2 suffix on PG 23505 unique_violation', async () => {
+  it('tries the base slug, then random suffixes, and gives up after 5 conflicts', async () => {
     authedSession()
-    let call = 0
-    asMock(db.transaction).mockImplementation(async (cb) => {
-        call++
-        if (call === 1) {
-          throw Object.assign(new Error('duplicate key'), { code: '23505' })
-        }
-        const tx = {
-          insert: vi.fn().mockReturnValue({
-            values: vi.fn().mockReturnValue({
-              returning: vi.fn().mockResolvedValue([{ id: 'tpl-2' }]),
-            }),
+    const slugs: string[] = []
+    asMock(db.transaction).mockImplementation(async (cb) =>
+      cb({
+        insert: vi.fn().mockReturnValue({
+          values: vi.fn((value: { slug: string }) => {
+            slugs.push(value.slug)
+            throw Object.assign(new Error('duplicate key'), { code: '23505' })
           }),
-        }
-        return cb(tx)
-      }
+        }),
+      })
     )
 
-    const result = await createTierListAction(validInput)
-    expect(result.id).toBe('tpl-2')
-    expect(asMock(db.transaction)).toHaveBeenCalledTimes(2)
+    await expect(createTierListAction(validInput)).rejects.toThrow(
+      /duplicate key/i
+    )
+
+    expect(slugs).toHaveLength(5)
+    expect(slugs[0]).toBe('best-movies')
+    for (const slug of slugs.slice(1)) {
+      expect(slug).toMatch(/^best-movies-[0-9a-f]{8}$/)
+    }
+    expect(new Set(slugs).size).toBe(5)
   })
 
   it('retries when Drizzle wraps a PG 23505 unique_violation', async () => {
@@ -259,7 +280,7 @@ describe('createTierListAction', () => {
     })
 
     const result = await createTierListAction(validInput)
-    expect(result.id).toBe('tpl-2')
+    expect(result).toEqual({ ok: true, id: 'tpl-2' })
     expect(asMock(db.transaction)).toHaveBeenCalledTimes(2)
   })
 
@@ -277,13 +298,13 @@ describe('createTierListAction', () => {
 
   it('rejects payloads with too many items', async () => {
     authedSession()
-    const tooMany = Array.from({ length: 31 }, (_, i) => ({
+    const tooMany = Array.from({ length: 71 }, (_, i) => ({
       url: `https://store.public.blob.vercel-storage.com/${i}.png`,
       label: `Item ${i}`,
     }))
     await expect(
       createTierListAction({ ...validInput, bankItems: tooMany })
-    ).rejects.toThrow()
+    ).resolves.toEqual(failure())
   })
 })
 

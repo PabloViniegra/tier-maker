@@ -38,6 +38,7 @@ import {
 } from '@/components/ui/collapsible'
 import { useTierEditor } from '@/lib/stores/tier-editor'
 import { cn } from '@/lib/utils'
+import { unwrapAction } from '@/lib/action-result'
 import { fadeSwapVariants, hoverRevealVariants } from '@/lib/motion-variants'
 import { ALLOWED_IMAGE_TYPES, MAX_FILE_SIZE } from '@/lib/validators/tier-list'
 import {
@@ -126,14 +127,17 @@ export function MetadataPanel({
       return
     }
     if (file.size > MAX_FILE_SIZE) {
-      toast.error('Cover image must be 5 MB or smaller')
+      toast.error('Cover image must be 4 MB or smaller')
       return
     }
     setIsUploadingCover(true)
     try {
       const fd = new FormData()
       fd.append('file', file)
-      const { url } = await uploadImagesAction(fd)
+      const { url } = await unwrapAction(
+        uploadImagesAction(fd),
+        'Upload failed. Try again.'
+      )
       setMetadata({ coverImageUrl: url })
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Upload failed'

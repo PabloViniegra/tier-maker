@@ -18,7 +18,7 @@ const SUBHEAD =
 const FEATURES = [
   {
     title: `Up to ${MAX_ITEM_COUNT} images`,
-    body: 'JPG, PNG, WEBP or GIF, picked from disk, dropped in, or pasted from the clipboard. Photos are resized automatically; GIFs up to 5 MB.',
+    body: 'JPG, PNG, WEBP or GIF, picked from disk, dropped in, or pasted from the clipboard. Photos are resized automatically; GIFs up to 4 MB.',
   },
   {
     title: 'New lists start with S to F',

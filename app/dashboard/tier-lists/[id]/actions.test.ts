@@ -91,19 +91,21 @@ describe('updateTierListAction', () => {
     vi.clearAllMocks()
   })
 
-  it('throws Unauthenticated when no session', async () => {
+  it('returns an error when there is no session', async () => {
     anonSession()
-    await expect(updateTierListAction('tpl-1', validPayload)).rejects.toThrow(
-      /auth/i
-    )
+    await expect(updateTierListAction('tpl-1', validPayload)).resolves.toEqual({
+      ok: false,
+      error: expect.stringMatching(/auth/i),
+    })
   })
 
-  it('throws when tier list belongs to a different user', async () => {
+  it('returns an error when tier list belongs to a different user', async () => {
     authedSession('user-other')
     setupTransactionNotOwned()
-    await expect(updateTierListAction('tpl-1', validPayload)).rejects.toThrow(
-      /not found/i
-    )
+    await expect(updateTierListAction('tpl-1', validPayload)).resolves.toEqual({
+      ok: false,
+      error: expect.stringMatching(/not found/i),
+    })
   })
 
   it('returns { ok: true } on valid owned update', async () => {

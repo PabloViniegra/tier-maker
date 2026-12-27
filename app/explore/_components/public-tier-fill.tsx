@@ -59,6 +59,8 @@ function persistenceLabel(status: TierFillPersistenceStatus) {
       return 'Saving on this device'
     case 'saved':
       return 'Saved on this device'
+    case 'unsaved':
+      return 'Not saved on this device'
     case 'error':
       return 'Local save unavailable'
   }

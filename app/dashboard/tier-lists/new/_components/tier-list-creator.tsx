@@ -11,6 +11,7 @@ import {
   initialState,
   buildSavePayload,
   editorSnapshotFromSeed,
+  failedUploads,
   hasPendingUploads,
   serializeEditorState,
   type TierListDetailSeed,
@@ -18,6 +19,7 @@ import {
 import { useTierDnd } from '@/lib/hooks/use-tier-dnd'
 import { MAX_FILE_SIZE, MAX_ITEM_COUNT } from '@/lib/validators/tier-list'
 import { compressImage } from '@/lib/image-compress'
+import { unwrapAction } from '@/lib/action-result'
 import { MetadataPanel } from './metadata-panel'
 import { ItemBank } from './item-bank'
 import { TierBoard } from './tier-board'
@@ -35,6 +37,8 @@ const ImageLabelModal = dynamic(
   () => import('./image-label-modal').then((m) => m.ImageLabelModal),
   { ssr: false }
 )
+
+type QueuedUpload = { id: string; file: File }
 
 type TierListCreatorProps = {
   categoryPresets: string[]
@@ -100,7 +104,7 @@ export function TierListCreator({
           continue
         }
         if (file.type === 'image/gif' && file.size > MAX_FILE_SIZE) {
-          toast.error(`${file.name} is larger than 5 MB`)
+          toast.error(`${file.name} is larger than 4 MB`)
           continue
         }
         filtered.push(file)
@@ -123,30 +127,30 @@ export function TierListCreator({
     openModalRef.current = openModal
   }, [openModal])
 
-  const handleModalConfirm = useCallback(async (labeled: LabeledFile[]) => {
-    setPendingFiles(null)
-    const { addUploadingItem, markItemUploaded, markItemError } =
-      useTierEditor.getState()
-    const queued = labeled.map(({ file, label }) => ({
-      file,
-      id: addUploadingItem(label),
-    }))
+  const failedFilesRef = useRef(new Map<string, File>())
+
+  const uploadQueued = useCallback(async (queued: QueuedUpload[]) => {
+    const { markItemUploaded, markItemError } = useTierEditor.getState()
     const uploads: Promise<void>[] = []
     // Decoding happens at full resolution, so compress one image at a time to
     // keep memory bounded on phones; uploads still run in parallel.
     for (const { file, id } of queued) {
       const upload = async (compressed: File) => {
         if (compressed.size > MAX_FILE_SIZE) {
-          throw new Error(`${file.name} is larger than 5 MB`)
+          throw new Error(`${file.name} is larger than 4 MB`)
         }
         const fd = new FormData()
         fd.append('file', compressed)
-        const { url } = await uploadImagesAction(fd)
+        const { url } = await unwrapAction(
+          uploadImagesAction(fd),
+          'Upload failed. Try again.'
+        )
         markItemUploaded(id, url)
       }
       const compressed = await compressImage(file).catch(() => file)
       uploads.push(
         upload(compressed).catch((err) => {
+          failedFilesRef.current.set(id, file)
           markItemError(id)
           toast.error(err instanceof Error ? err.message : 'Upload failed')
         })
@@ -154,6 +158,31 @@ export function TierListCreator({
     }
     await Promise.all(uploads)
   }, [])
+
+  const handleModalConfirm = useCallback(
+    (labeled: LabeledFile[]) => {
+      setPendingFiles(null)
+      const { addUploadingItem } = useTierEditor.getState()
+      void uploadQueued(
+        labeled.map(({ file, label }) => ({
+          file,
+          id: addUploadingItem(label),
+        }))
+      )
+    },
+    [uploadQueued]
+  )
+
+  const handleRetryFailed = useCallback(() => {
+    const state = useTierEditor.getState()
+    const queued = failedUploads(state).flatMap(({ id }) => {
+      const file = failedFilesRef.current.get(id)
+      return file ? [{ id, file }] : []
+    })
+    failedFilesRef.current.clear()
+    for (const { id } of queued) state.markItemUploading(id)
+    void uploadQueued(queued)
+  }, [uploadQueued])
 
   useEffect(() => {
     function onPaste(e: ClipboardEvent) {
@@ -218,6 +247,10 @@ export function TierListCreator({
       toast.error('Wait for uploads to finish')
       return
     }
+    if (failedUploads(current).length > 0) {
+      toast.error('Retry or remove the failed images before saving')
+      return
+    }
     if (
       !isEditMode &&
       current.bankItems.length === 0 &&
@@ -230,12 +263,18 @@ export function TierListCreator({
       try {
         const payload = buildSavePayload(current)
         if (isEditMode && editId) {
-          await updateTierListStructureAction(editId, payload)
+          await unwrapAction(
+            updateTierListStructureAction(editId, payload),
+            'Could not save tier list. Try again.'
+          )
           useTierEditor.getState().reset()
           toast.success('Tier list updated')
           router.push('/dashboard/tier-lists')
         } else {
-          await createTierListAction(payload)
+          await unwrapAction(
+            createTierListAction(payload),
+            'Could not save tier list. Try again.'
+          )
           useTierEditor.getState().reset()
           toast.success('Tier list created')
           router.push('/dashboard')
@@ -261,7 +300,11 @@ export function TierListCreator({
 
       <DragDropContext onDragEnd={onDragEnd}>
         <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[320px_minmax(0,1fr)_260px] lg:items-start">
-          <ItemBank onPickFiles={openModal} committedUrls={committedUrls} />
+          <ItemBank
+            onPickFiles={openModal}
+            onRetryFailed={handleRetryFailed}
+            committedUrls={committedUrls}
+          />
           <TierBoard />
           <MetadataPanel
             categoryPresets={categoryPresets}
@@ -298,7 +341,7 @@ function PageDropOverlay() {
         />
         <p className="font-heading text-base">Drop images to upload</p>
         <p className="text-xs text-muted-foreground">
-          JPG, PNG, WEBP, GIF · GIFs up to 5 MB
+          JPG, PNG, WEBP, GIF · GIFs up to 4 MB
         </p>
       </div>
     </div>

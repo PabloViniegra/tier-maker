@@ -23,12 +23,12 @@ Ad-free, minimalist tier-list creation with buttery drag & drop (Zustand local s
 - Individual creation sessions: upload images (click, drag-drop, or clipboard paste), arrange into rows, label, export.
 - Community surface: browse/search/filter/sort public tier lists, like and bookmark.
 - Account surface: dashboard with stats, recent lists, and list management.
-- Filling in a public list on Explore needs no account; that fill persists locally in IndexedDB, only after cookie consent. The owner's editor does not keep local drafts.
+- Filling in a public list on Explore needs no account; that fill persists locally in IndexedDB, only after cookie consent. Until then the fill and the visitor's anonymous id stay in memory and are lost on reload. The owner's editor does not keep local drafts.
 
 ## Capabilities and Constraints
 
 - Tier list editor: customizable rows (S/A/B/C/D/F default), editable labels, per-row color pickers.
-- Image upload: JPG, PNG, WEBP, GIF; max 5 MB per file; max 70 items per list; optional text labels per image.
+- Image upload: JPG, PNG, WEBP, GIF; max 4 MB per file; max 70 items per list; optional text labels per image.
 - 15 built-in category presets plus user-saved custom presets.
 - Language: the UI is in English; the built-in category presets are in Spanish on purpose.
 - Export: client-side HTML→PNG rendering at 2× pixel ratio, editing chrome omitted.

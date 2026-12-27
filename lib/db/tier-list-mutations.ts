@@ -13,12 +13,12 @@ export type TierRowInput = {
 
 type TxLike = Pick<typeof db, 'delete' | 'insert'>
 
-export async function assertOwned(id: string, userId: string): Promise<void> {
+export async function isOwned(id: string, userId: string): Promise<boolean> {
   const [owned] = await db
     .select({ id: tierTemplates.id })
     .from(tierTemplates)
     .where(and(eq(tierTemplates.id, id), eq(tierTemplates.creatorId, userId)))
-  if (!owned) throw new Error('Not found')
+  return owned !== undefined
 }
 
 export async function replaceTierRows(

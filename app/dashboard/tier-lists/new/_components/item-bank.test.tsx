@@ -10,6 +10,11 @@ vi.mock('../../_actions/delete-images', () => ({
   deleteImagesAction: vi.fn().mockResolvedValue({ ok: true }),
 }))
 
+const handlers = {
+  onPickFiles: () => undefined,
+  onRetryFailed: () => undefined,
+}
+
 describe('ItemBank', () => {
   afterEach(() => {
     vi.restoreAllMocks()
@@ -32,7 +37,7 @@ describe('ItemBank', () => {
 
   it('moves an image to a tier without dragging', async () => {
     const user = userEvent.setup()
-    render(<ItemBank onPickFiles={() => undefined} />)
+    render(<ItemBank {...handlers} />)
 
     await user.click(
       screen.getByRole('button', { name: /move princess mononoke to a tier/i })
@@ -50,7 +55,7 @@ describe('ItemBank', () => {
 
   it('supports keyboard placement and restores focus to image intake', async () => {
     const user = userEvent.setup()
-    render(<ItemBank onPickFiles={() => undefined} />)
+    render(<ItemBank {...handlers} />)
 
     const trigger = screen.getByRole('button', {
       name: /move princess mononoke to a tier/i,
@@ -84,7 +89,7 @@ describe('ItemBank', () => {
       .getState()
       .rows.map((row, index) => (index < 2 ? { ...row, label: 'S' } : row))
     useTierEditor.setState({ rows })
-    render(<ItemBank onPickFiles={() => undefined} />)
+    render(<ItemBank {...handlers} />)
 
     await user.click(
       screen.getByRole('button', { name: /move princess mononoke to a tier/i })
@@ -101,7 +106,7 @@ describe('ItemBank', () => {
   it('keeps an item when removal is not confirmed', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(false)
     const user = userEvent.setup()
-    render(<ItemBank onPickFiles={() => undefined} />)
+    render(<ItemBank {...handlers} />)
 
     await user.click(
       screen.getByRole('button', { name: /remove princess mononoke/i })
@@ -114,7 +119,7 @@ describe('ItemBank', () => {
   it('purges a confirmed uploaded item when no committed URLs are provided', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     const user = userEvent.setup()
-    render(<ItemBank onPickFiles={() => undefined} />)
+    render(<ItemBank {...handlers} />)
 
     await user.click(
       screen.getByRole('button', { name: /remove princess mononoke/i })
@@ -131,7 +136,7 @@ describe('ItemBank', () => {
     const user = userEvent.setup()
     render(
       <ItemBank
-        onPickFiles={() => undefined}
+        {...handlers}
         committedUrls={new Set(['https://blob/mononoke.png'])}
       />
     )
@@ -149,7 +154,7 @@ describe('ItemBank', () => {
     const user = userEvent.setup()
     render(
       <ItemBank
-        onPickFiles={() => undefined}
+        {...handlers}
         committedUrls={new Set(['https://blob/other.png'])}
       />
     )
@@ -171,7 +176,7 @@ describe('ItemBank paste discoverability', () => {
   })
 
   it('tells an empty bank that paste works', () => {
-    render(<ItemBank onPickFiles={() => undefined} />)
+    render(<ItemBank {...handlers} />)
 
     expect(
       screen.getByText('Paste, drop, or upload to start')
@@ -179,18 +184,35 @@ describe('ItemBank paste discoverability', () => {
   })
 
   it('shows a paste shortcut on the upload button without changing its name', () => {
-    render(<ItemBank onPickFiles={() => undefined} />)
+    render(<ItemBank {...handlers} />)
 
     const button = screen.getByRole('button', { name: 'Upload images' })
     expect(button).toHaveTextContent('Ctrl+V')
   })
 
   it('keeps format limits as the only helper under the button', () => {
-    render(<ItemBank onPickFiles={() => undefined} />)
+    render(<ItemBank {...handlers} />)
 
     expect(
-      screen.getByText('JPG, PNG, WEBP, GIF. GIFs up to 5 MB.')
+      screen.getByText('JPG, PNG, WEBP, GIF. GIFs up to 4 MB.')
     ).toBeInTheDocument()
     expect(screen.queryByText(/paste \(Ctrl\+V\)/i)).not.toBeInTheDocument()
+  })
+
+  it('offers a retry when uploads failed, including images placed in a tier', async () => {
+    const onRetryFailed = vi.fn()
+    useTierEditor.setState((s) => ({
+      bankItems: [{ id: 'f1', label: 'One', status: 'error' }],
+      rows: s.rows.map((r, i) =>
+        i === 0
+          ? { ...r, items: [{ id: 'f2', label: 'Two', status: 'error' }] }
+          : r
+      ),
+    }))
+    render(<ItemBank {...handlers} onRetryFailed={onRetryFailed} />)
+
+    expect(screen.getByText('2 images failed to upload')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(onRetryFailed).toHaveBeenCalledTimes(1)
   })
 })

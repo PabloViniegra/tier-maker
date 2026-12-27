@@ -60,7 +60,8 @@ export async function deleteTierList(id: string): Promise<{ ok: true }> {
 
   if (!deleted) throw new Error('Not found')
 
-  await purgeBlobs(urlsToPurge)
+  // The row is already gone; the orphan cleanup cron removes any leftovers.
+  await purgeBlobs(urlsToPurge).catch(() => undefined)
 
   revalidatePath('/dashboard')
   revalidatePath('/dashboard/tier-lists')

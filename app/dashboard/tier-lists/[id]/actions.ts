@@ -7,6 +7,7 @@ import { tierTemplates } from '@/lib/db/schema'
 import { getSession } from '@/lib/session'
 import { replaceTierRows } from '@/lib/db/tier-list-mutations'
 import { revalidateExplore } from '@/lib/revalidate-explore'
+import { SESSION_EXPIRED, type ActionFailure } from '@/lib/action-result'
 import { z } from 'zod'
 import {
   buildCatalogue,
@@ -18,14 +19,14 @@ export type UpdateTierListPayload = z.infer<typeof updateTierListPayloadSchema>
 export async function updateTierListAction(
   id: string,
   payload: UpdateTierListPayload
-): Promise<{ ok: true }> {
+): Promise<{ ok: true } | ActionFailure> {
   const session = await getSession()
-  if (!session) throw new Error('Unauthenticated')
+  if (!session) return SESSION_EXPIRED
 
   const parsed = updateTierListPayloadSchema.safeParse(payload)
-  if (!parsed.success) throw new Error('Invalid payload')
+  if (!parsed.success) return { ok: false, error: 'Invalid payload' }
 
-  await db.transaction(async (tx) => {
+  const saved = await db.transaction(async (tx) => {
     const [updated] = await tx
       .update(tierTemplates)
       .set({
@@ -40,10 +41,12 @@ export async function updateTierListAction(
       )
       .returning({ id: tierTemplates.id })
 
-    if (!updated) throw new Error('Not found')
+    if (!updated) return false
 
     await replaceTierRows(tx, id, parsed.data.rows)
+    return true
   })
+  if (!saved) return { ok: false, error: 'Tier list not found' }
 
   revalidatePath(`/dashboard/tier-lists/${id}`)
   revalidatePath('/dashboard')

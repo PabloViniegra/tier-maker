@@ -560,7 +560,8 @@ export const getPublicTierLists = unstable_cache(
         .from(tierTemplates)
         .leftJoin(user, eq(tierTemplates.creatorId, user.id))
         .where(conditions)
-        .orderBy(orderCol)
+        // Ties would otherwise repeat or skip lists across pages.
+        .orderBy(orderCol, asc(tierTemplates.id))
         .limit(pageSize)
         .offset((page - 1) * pageSize),
       db.select({ count: count() }).from(tierTemplates).where(conditions),

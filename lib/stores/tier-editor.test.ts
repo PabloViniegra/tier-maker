@@ -119,6 +119,27 @@ describe('useTierEditor — bank item lifecycle', () => {
     expect(snapshot().bankItems[0]).toMatchObject({ id, status: 'error' })
   })
 
+  it('updates the upload status of an item already placed in a row', () => {
+    const { addUploadingItem, moveItem, markItemUploaded, markItemError } =
+      useTierEditor.getState()
+    const id = addUploadingItem('Flan')
+    moveItem({
+      source: 'bank',
+      sourceIndex: 0,
+      target: 'row',
+      targetId: snapshot().rows[0].id,
+      targetIndex: 0,
+    })
+
+    markItemError(id)
+    expect(snapshot().rows[0].items[0].status).toBe('error')
+    markItemUploaded(id, 'https://blob/x.png')
+    expect(snapshot().rows[0].items[0]).toMatchObject({
+      status: 'uploaded',
+      url: 'https://blob/x.png',
+    })
+  })
+
   it('removes a bank item by id', () => {
     const a = useTierEditor.getState().addUploadingItem('Apple pie')
     useTierEditor.getState().addUploadingItem('Banana bread')

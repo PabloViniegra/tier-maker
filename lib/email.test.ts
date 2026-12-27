@@ -120,6 +120,16 @@ describe('authentication email delivery', () => {
     expect(payload.text).not.toContain('http')
   })
 
+  it('uses a different idempotency key per recipient for the same OTP', async () => {
+    await sendVerificationOtpEmail({ to: 'a@example.com', otp: '482193' })
+    await sendVerificationOtpEmail({ to: 'b@example.com', otp: '482193' })
+
+    const [first, second] = asMock(send).mock.calls.map(
+      ([, options]) => options.idempotencyKey
+    )
+    expect(first).not.toBe(second)
+  })
+
   it('rejects authentication links outside the application origin', async () => {
     await expect(
       sendVerificationEmail({

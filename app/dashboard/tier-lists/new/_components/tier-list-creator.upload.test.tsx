@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { useTierEditor } from '@/lib/stores/tier-editor'
 import { compressImage } from '@/lib/image-compress'
 import { MAX_FILE_SIZE } from '@/lib/validators/tier-list'
-import { uploadImagesAction } from '../actions'
+import { createTierListAction, uploadImagesAction } from '../actions'
 import { TierListCreator } from './tier-list-creator'
 
 // eslint-disable-next-line anti-slop/no-module-mocking -- Server actions cannot run in jsdom.
@@ -53,6 +53,7 @@ beforeEach(() => {
     })
   )
   vi.mocked(uploadImagesAction).mockResolvedValue({
+    ok: true,
     url: 'https://blob/x.webp',
   })
 })
@@ -82,7 +83,7 @@ describe('TierListCreator image upload', () => {
     )
   })
 
-  it('accepts a photo over 5 MB so it can be compressed', async () => {
+  it('accepts a photo over 4 MB so it can be compressed', async () => {
     vi.mocked(compressImage).mockResolvedValue(file('big.jpg', 'image/webp'))
     render(<TierListCreator {...props} />)
 
@@ -91,16 +92,16 @@ describe('TierListCreator image upload', () => {
     await waitFor(() => expect(uploadImagesAction).toHaveBeenCalledTimes(1))
   })
 
-  it('rejects a GIF over 5 MB before opening the label dialog', () => {
+  it('rejects a GIF over 4 MB before opening the label dialog', () => {
     render(<TierListCreator {...props} />)
 
     paste(file('big.gif', 'image/gif', MAX_FILE_SIZE + 1))
 
-    expect(toast.error).toHaveBeenCalledWith('big.gif is larger than 5 MB')
+    expect(toast.error).toHaveBeenCalledWith('big.gif is larger than 4 MB')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('marks the item as failed when the image is still over 5 MB after compression', async () => {
+  it('marks the item as failed when the image is still over 4 MB after compression', async () => {
     vi.mocked(compressImage).mockImplementation(async (f) => f)
     render(<TierListCreator {...props} />)
 
@@ -110,7 +111,7 @@ describe('TierListCreator image upload', () => {
       expect(useTierEditor.getState().bankItems[0]?.status).toBe('error')
     )
     expect(uploadImagesAction).not.toHaveBeenCalled()
-    expect(toast.error).toHaveBeenCalledWith('huge.png is larger than 5 MB')
+    expect(toast.error).toHaveBeenCalledWith('huge.png is larger than 4 MB')
   })
 
   it('compresses one image at a time', async () => {
@@ -132,5 +133,54 @@ describe('TierListCreator image upload', () => {
     await waitFor(() => expect(compressImage).toHaveBeenCalledTimes(2))
     pending[1]()
     await waitFor(() => expect(uploadImagesAction).toHaveBeenCalledTimes(2))
+  })
+
+  it('shows the reason the server gives for rejecting an image', async () => {
+    vi.mocked(compressImage).mockImplementation(async (f) => f)
+    vi.mocked(uploadImagesAction).mockResolvedValue({
+      ok: false,
+      error: 'Image must be JPG, PNG, WEBP or GIF',
+    })
+    render(<TierListCreator {...props} />)
+
+    await pasteAndConfirm(file('a.png', 'image/png'))
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'Image must be JPG, PNG, WEBP or GIF'
+      )
+    )
+  })
+
+  it('blocks saving while an upload has failed and saves after a retry', async () => {
+    vi.mocked(compressImage).mockImplementation(async (f) => f)
+    vi.mocked(uploadImagesAction).mockRejectedValueOnce(new Error('offline'))
+    vi.mocked(createTierListAction).mockResolvedValue({ ok: true, id: 'tpl-1' })
+    render(<TierListCreator {...props} />)
+    act(() =>
+      useTierEditor.getState().setMetadata({ title: 'T', category: 'Anime' })
+    )
+    const original = file('a.png', 'image/png')
+    await pasteAndConfirm(original)
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    const save = screen.getByRole('button', { name: /save/i })
+
+    await userEvent.click(save)
+    expect(toast.error).toHaveBeenCalledWith(
+      'Retry or remove the failed images before saving'
+    )
+    expect(createTierListAction).not.toHaveBeenCalled()
+
+    await userEvent.click(retry)
+    await waitFor(() =>
+      expect(useTierEditor.getState().bankItems[0].status).toBe('uploaded')
+    )
+    expect(uploadedFile(1)).toBe(original)
+
+    await userEvent.click(save)
+    await waitFor(() => expect(createTierListAction).toHaveBeenCalledTimes(1))
+    expect(
+      vi.mocked(createTierListAction).mock.calls[0][0].bankItems
+    ).toHaveLength(1)
   })
 })

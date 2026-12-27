@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 
 import { AuthForm } from '@/components/auth-form'
+import { getSession } from '@/lib/session'
 
 export const metadata: Metadata = {
   title: 'Sign In',
@@ -9,7 +11,9 @@ export const metadata: Metadata = {
     'Sign in to your Tier Maker account to create and manage your tier lists.',
 }
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  if (await getSession()) redirect('/dashboard/tier-lists')
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">

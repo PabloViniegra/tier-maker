@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { asc } from 'drizzle-orm'
 import { db } from '@/lib/db'
+import { tierTemplates } from '@/lib/db/schema'
 import {
   getPublicTierListById,
   getDistinctPublicCategories,
@@ -122,6 +124,23 @@ describe('getDistinctPublicCategories', () => {
 
 describe('getPublicTierLists', () => {
   beforeEach(() => vi.clearAllMocks())
+
+  it.each(['newest', 'oldest', 'a-z', 'popular'] as const)(
+    'breaks ties by id when sorting by %s',
+    async (sort) => {
+      const orderBy = vi.fn().mockReturnValue(makeDbChain([]))
+      const where = vi.fn().mockReturnValue({ orderBy })
+      const leftJoin = vi.fn().mockReturnValue({ where })
+      asMock(db.select)
+        .mockReturnValueOnce({ from: vi.fn().mockReturnValue({ leftJoin }) })
+        .mockReturnValueOnce(makeDbChain([{ count: 0 }]))
+
+      await getPublicTierLists({ sort, page: 1, pageSize: 10 })
+
+      expect(orderBy.mock.calls[0]).toHaveLength(2)
+      expect(orderBy.mock.calls[0][1]).toEqual(asc(tierTemplates.id))
+    }
+  )
 
   const makeTemplateRow = (
     overrides: Partial<{

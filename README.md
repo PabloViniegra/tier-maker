@@ -41,7 +41,7 @@ A modern web platform for creating, customizing, and sharing tier lists. Rank an
 ## Features
 
 - **Tier List Editor** — Drag-and-drop board with customizable S/A/B/C/D/F rows, editable labels, and color pickers
-- **Image Upload** — Upload images via click, drag-drop onto the page, or clipboard paste (JPG, PNG, WEBP, GIF; max 5 MB per file, 30 items per list)
+- **Image Upload** — Upload images via click, drag-drop onto the page, or clipboard paste (JPG, PNG, WEBP, GIF; max 4 MB per file, 70 items per list)
 - **Image Labels** — Add text labels to each uploaded image for better identification
 - **Category Presets** — 15 built-in category presets plus the ability to save custom ones per user
 - **Export to Image** — Download completed tier lists as high-resolution PNG images, optimized for social sharing

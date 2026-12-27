@@ -12,7 +12,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { useTierEditor } from '@/lib/stores/tier-editor'
+import { failedUploads, useTierEditor } from '@/lib/stores/tier-editor'
 import { BANK_DROPPABLE } from '@/lib/hooks/tier-dnd-constants'
 import { ALLOWED_IMAGE_TYPES, MAX_ITEM_COUNT } from '@/lib/validators/tier-list'
 import { deleteImagesAction } from '../../_actions/delete-images'
@@ -33,15 +33,18 @@ function pasteShortcutLabel() {
 
 export function ItemBank({
   onPickFiles,
+  onRetryFailed,
   committedUrls = new Set<string>(),
 }: {
   onPickFiles: (files: File[]) => void
+  onRetryFailed: () => void
   committedUrls?: ReadonlySet<string>
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const uploadButtonRef = useRef<HTMLButtonElement>(null)
   const bankItems = useTierEditor((s) => s.bankItems)
   const rows = useTierEditor((s) => s.rows)
+  const failedCount = useTierEditor((s) => failedUploads(s).length)
   const moveItem = useTierEditor((s) => s.moveItem)
   const removeItemEverywhere = useTierEditor((s) => s.removeItemEverywhere)
 
@@ -93,8 +96,26 @@ export function ItemBank({
       </Button>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        JPG, PNG, WEBP, GIF. GIFs up to 5 MB.
+        JPG, PNG, WEBP, GIF. GIFs up to 4 MB.
       </p>
+
+      {failedCount > 0 && (
+        <div className="flex items-center justify-between gap-2 text-xs text-destructive">
+          <p role="status">
+            {failedCount === 1
+              ? '1 image failed to upload'
+              : `${failedCount} images failed to upload`}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onRetryFailed}
+          >
+            Retry
+          </Button>
+        </div>
+      )}
 
       <Droppable droppableId={BANK_DROPPABLE} direction="vertical">
         {(provided, snapshot) => (

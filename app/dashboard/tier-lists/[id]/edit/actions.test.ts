@@ -108,19 +108,25 @@ describe('updateTierListStructureAction', () => {
     vi.clearAllMocks()
   })
 
-  it('throws Unauthenticated when no session', async () => {
+  it('returns an error when there is no session', async () => {
     anonSession()
     await expect(
       updateTierListStructureAction('tpl-1', validInput)
-    ).rejects.toThrow(/auth/i)
+    ).resolves.toEqual({
+      ok: false,
+      error: expect.stringMatching(/auth/i),
+    })
   })
 
-  it('throws Not found when tier list belongs to a different user', async () => {
+  it('returns an error when tier list belongs to a different user', async () => {
     authedSession('other-user')
     mockNotOwned()
     await expect(
       updateTierListStructureAction('tpl-1', validInput)
-    ).rejects.toThrow(/not found/i)
+    ).resolves.toEqual({
+      ok: false,
+      error: expect.stringMatching(/not found/i),
+    })
   })
 
   it('returns { ok: true } on valid owned update', async () => {

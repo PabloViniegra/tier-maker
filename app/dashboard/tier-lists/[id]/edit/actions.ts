@@ -5,10 +5,11 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { tierRows, tierTemplates } from '@/lib/db/schema'
 import { getSession } from '@/lib/session'
-import { assertOwned, replaceTierRows } from '@/lib/db/tier-list-mutations'
+import { isOwned, replaceTierRows } from '@/lib/db/tier-list-mutations'
 import { purgeBlobs } from '@/lib/blob'
 import { isOwnedBlobUrl } from '@/lib/blob-url'
 import { revalidateExplore } from '@/lib/revalidate-explore'
+import { SESSION_EXPIRED, type ActionFailure } from '@/lib/action-result'
 import {
   buildCatalogue,
   createTierListSchema,
@@ -18,14 +19,16 @@ import {
 export async function updateTierListStructureAction(
   id: string,
   input: CreateTierListInput
-): Promise<{ ok: true }> {
+): Promise<{ ok: true } | ActionFailure> {
   const session = await getSession()
-  if (!session) throw new Error('Unauthenticated')
+  if (!session) return SESSION_EXPIRED
 
   const parsed = createTierListSchema.safeParse(input)
-  if (!parsed.success) throw new Error('Invalid input')
+  if (!parsed.success) return { ok: false, error: 'Invalid input' }
 
-  await assertOwned(id, session.user.id)
+  if (!(await isOwned(id, session.user.id))) {
+    return { ok: false, error: 'Tier list not found' }
+  }
 
   const {
     title,

@@ -3,11 +3,12 @@
 import { motion, AnimatePresence } from 'motion/react'
 import { Check, Loader2, AlertCircle } from 'lucide-react'
 import { statusFadeVariants } from '@/lib/motion-variants'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error'
 
-type Props = { state: SaveState }
+type Props = { state: SaveState; onRetry: () => void }
 
 const CONFIG = {
   saving: {
@@ -27,35 +28,42 @@ const CONFIG = {
     className: 'text-emerald-500',
   },
   error: {
-    label: 'Save failed. Try again.',
+    label: 'Save failed',
     icon: <AlertCircle size={12} aria-hidden="true" />,
     className: 'text-destructive',
   },
 }
 
-export function SaveIndicator({ state }: Props) {
+export function SaveIndicator({ state, onRetry }: Props) {
   const config = state !== 'idle' ? CONFIG[state] : null
 
   return (
-    <span role="status" aria-live="polite" className="inline-flex">
-      <AnimatePresence mode="wait">
-        {config && (
-          <motion.span
-            key={state}
-            variants={statusFadeVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className={cn(
-              'flex items-center gap-1.5 text-xs font-medium',
-              config.className
-            )}
-          >
-            {config.icon}
-            {config.label}
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </span>
+    <div className="flex items-center gap-1.5">
+      <span role="status" aria-live="polite" className="inline-flex">
+        <AnimatePresence mode="wait">
+          {config && (
+            <motion.span
+              key={state}
+              variants={statusFadeVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className={cn(
+                'flex items-center gap-1.5 text-xs font-medium',
+                config.className
+              )}
+            >
+              {config.icon}
+              {config.label}
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </span>
+      {state === 'error' && (
+        <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+          Try again
+        </Button>
+      )}
+    </div>
   )
 }

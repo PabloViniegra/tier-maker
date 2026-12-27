@@ -20,8 +20,9 @@ import {
 } from '@/lib/validators/tier-list'
 import type { UserCategoryPreset } from '@/lib/queries/user-category-presets'
 import { slugify } from '@/lib/utils/slug'
+import { SESSION_EXPIRED, type ActionFailure } from '@/lib/action-result'
 
-const MAX_SLUG_RETRIES = 50
+const MAX_SLUG_ATTEMPTS = 5
 
 // Driver errors are intentionally inspected as unknown runtime values.
 // eslint-disable-next-line anti-slop/no-unknown-parameters
@@ -55,19 +56,17 @@ function uniquePath(userId: string, type: AllowedImageType): string {
   return blobObjectPath(userId, `${crypto.randomUUID()}.${IMAGE_EXT_BY_MIME[type]}`)
 }
 
-export type UploadImagesResult = { url: string }
+export type UploadImagesResult = { ok: true; url: string } | ActionFailure
 
 export async function uploadImagesAction(
   formData: FormData
 ): Promise<UploadImagesResult> {
   const session = await getSession()
-  if (!session) {
-    throw new Error('Unauthenticated')
-  }
+  if (!session) return SESSION_EXPIRED
 
   const file = formData.get('file')
   if (!(file instanceof File)) {
-    throw new Error('No file provided')
+    return { ok: false, error: 'No file provided' }
   }
 
   const parsed = imageUploadSchema.safeParse({
@@ -75,7 +74,10 @@ export async function uploadImagesAction(
     type: file.type,
   })
   if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'Invalid image')
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Invalid image',
+    }
   }
 
   const header = new Uint8Array(
@@ -83,7 +85,7 @@ export async function uploadImagesAction(
   )
   const type = detectImageType(header)
   if (!type) {
-    throw new Error('Image must be JPG, PNG, WEBP or GIF')
+    return { ok: false, error: 'Image must be JPG, PNG, WEBP or GIF' }
   }
 
   try {
@@ -91,38 +93,42 @@ export async function uploadImagesAction(
       access: 'public',
       contentType: type,
     })
-    return { url: blob.url }
+    return { ok: true, url: blob.url }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Upload failed'
     throw new Error(`Image upload failed: ${message}`)
   }
 }
 
-export type CreateTierListResult = { id: string }
+export type CreateTierListResult = { ok: true; id: string } | ActionFailure
 
 export async function createTierListAction(
   input: CreateTierListInput
 ): Promise<CreateTierListResult> {
   const session = await getSession()
-  if (!session) {
-    throw new Error('Unauthenticated')
-  }
+  if (!session) return SESSION_EXPIRED
 
   const parsed = createTierListSchema.safeParse(input)
   if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'Invalid input')
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Invalid input',
+    }
   }
 
   const data = parsed.data
   const sidebarItems = buildCatalogue(data.bankItems, data.rows)
 
   // Slug uniqueness is enforced by the DB (unique constraint on tierTemplates.slug).
-  // Try the base slug first, then append -2, -3, ... on conflict (PG 23505).
+  // Try the base slug first, then a random suffix on conflict (PG 23505), so
+  // popular titles don't need one transaction per existing copy.
   const baseSlug = slugify(data.title) || slugify('untitled')
 
-  for (let attempt = 0; attempt < MAX_SLUG_RETRIES; attempt++) {
+  for (let attempt = 0; attempt < MAX_SLUG_ATTEMPTS; attempt++) {
     const slug =
-      attempt === 0 ? baseSlug : `${baseSlug}-${attempt + 1}`
+      attempt === 0
+        ? baseSlug
+        : `${baseSlug}-${crypto.randomUUID().slice(0, 8)}`
 
     try {
       const { id } = await db.transaction(async (tx) => {
@@ -157,12 +163,12 @@ export async function createTierListAction(
 
       revalidatePath('/dashboard')
       revalidateExplore()
-      return { id }
+      return { ok: true, id }
     } catch (err) {
       if (
         err instanceof Error &&
         isUniqueViolation(err) &&
-        attempt < MAX_SLUG_RETRIES - 1
+        attempt < MAX_SLUG_ATTEMPTS - 1
       ) {
         continue
       }

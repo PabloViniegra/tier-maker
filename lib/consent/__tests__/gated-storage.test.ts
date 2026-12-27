@@ -20,9 +20,9 @@ describe('gatedSet — consent accepted', () => {
 })
 
 describe('gatedSet — consent pending', () => {
-  it('writes to localStorage', () => {
+  it('does not write to localStorage', () => {
     gatedSet(TEST_KEY, 'value')
-    expect(localStorage.getItem(TEST_KEY)).toBe('value')
+    expect(localStorage.getItem(TEST_KEY)).toBeNull()
   })
 })
 

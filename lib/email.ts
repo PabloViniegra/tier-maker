@@ -109,7 +109,7 @@ export async function sendVerificationOtpEmail({
     to,
     subject: 'Your Tier Maker verification code',
     react: VerificationOtpEmail({ otp }),
-    idempotencyKey: emailKey('email-otp', otp),
+    idempotencyKey: emailKey('email-otp', `${to}:${otp}`),
   })
 }
 

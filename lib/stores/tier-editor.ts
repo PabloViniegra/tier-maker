@@ -74,6 +74,7 @@ type Actions = {
   addUploadingItem: (label: string) => string
   markItemUploaded: (id: string, url: string) => void
   markItemError: (id: string) => void
+  markItemUploading: (id: string) => void
   removeItem: (input: RemoveItem) => void
   removeItemEverywhere: (id: string) => void
   moveItem: (input: MoveItem) => void
@@ -125,6 +126,19 @@ function insertAt<T>(arr: T[], index: number, value: T): T[] {
   return next
 }
 
+function patchItem(
+  state: State,
+  id: string,
+  patch: Partial<TierItem>
+): Pick<State, 'bankItems' | 'rows'> {
+  const apply = (item: TierItem) =>
+    item.id === id ? { ...item, ...patch } : item
+  return {
+    bankItems: state.bankItems.map(apply),
+    rows: state.rows.map((r) => ({ ...r, items: r.items.map(apply) })),
+  }
+}
+
 export const useTierEditor = create<State & Actions>()((set) => ({
   ...initialState,
   setMetadata: (patch) =>
@@ -137,17 +151,10 @@ export const useTierEditor = create<State & Actions>()((set) => ({
     return id
   },
   markItemUploaded: (id, url) =>
-    set((s) => ({
-      bankItems: s.bankItems.map((i) =>
-        i.id === id ? { ...i, status: 'uploaded', url } : i
-      ),
-    })),
-  markItemError: (id) =>
-    set((s) => ({
-      bankItems: s.bankItems.map((i) =>
-        i.id === id ? { ...i, status: 'error' } : i
-      ),
-    })),
+    set((s) => patchItem(s, id, { status: 'uploaded', url })),
+  markItemError: (id) => set((s) => patchItem(s, id, { status: 'error' })),
+  markItemUploading: (id) =>
+    set((s) => patchItem(s, id, { status: 'uploading' })),
   removeItem: (input) =>
     set((s) => {
       if (input.source === 'bank') {
@@ -296,6 +303,14 @@ export function hasPendingUploads(state: State): boolean {
   return (
     state.bankItems.some((i) => i.status === 'uploading') ||
     state.rows.some((r) => r.items.some((i) => i.status === 'uploading'))
+  )
+}
+
+export function failedUploads(
+  state: Pick<State, 'bankItems' | 'rows'>
+): TierItem[] {
+  return [...state.bankItems, ...state.rows.flatMap((r) => r.items)].filter(
+    (i) => i.status === 'error'
   )
 }
 
