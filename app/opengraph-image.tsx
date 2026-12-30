@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 
 export const size = {
@@ -7,18 +9,13 @@ export const size = {
 
 export const revalidate = 86400 // Cache for 24 hours
 
-// Hoist font fetch to module level
-const geistSansFetch = fetch(
-  new URL(
-    'https://cdn.jsdelivr.net/fontsource/fonts/geist-sans@latest/latin-700-normal.woff'
-  )
-).then((res) => {
-  if (!res.ok) throw new Error(`Failed to load font (${res.status})`)
-  return res.arrayBuffer()
-})
+// Load bundled font once at module level so builds and runtime never depend on external CDNs
+const geistSansFont = readFile(
+  join(process.cwd(), 'assets/fonts/geist-700.ttf')
+)
 
 export default async function OgImage() {
-  const geistSans = await geistSansFetch
+  const geistSans = await geistSansFont
 
   return new ImageResponse(
     <div
@@ -31,7 +28,7 @@ export default async function OgImage() {
         justifyContent: 'center',
         background: '#0a0a0b',
         color: '#fafafa',
-        fontFamily: 'Geist Sans',
+        fontFamily: 'Geist',
         padding: 64,
       }}
     >
@@ -59,7 +56,7 @@ export default async function OgImage() {
       ...size,
       fonts: [
         {
-          name: 'Geist Sans',
+          name: 'Geist',
           data: geistSans,
           style: 'normal',
           weight: 700,

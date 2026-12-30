@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import { cssColorToHex, readableTextOn } from '@/lib/color/css-color-to-hex'
 import { getCachedPublicTierListBySlug } from '@/lib/queries/tier-templates'
@@ -9,15 +11,10 @@ export const size = {
 
 export const revalidate = 3600 // Cache for 1 hour
 
-// Hoist the font fetch to module level so it only loads once
-const geistSansFetch = fetch(
-  new URL(
-    'https://cdn.jsdelivr.net/fontsource/fonts/geist-sans@latest/latin-400-normal.woff'
-  )
-).then((res) => {
-  if (!res.ok) throw new Error(`Failed to load font (${res.status})`)
-  return res.arrayBuffer()
-})
+// Load bundled font once at module level so builds and runtime never depend on external CDNs
+const geistSansFont = readFile(
+  join(process.cwd(), 'assets/fonts/geist-400.ttf')
+)
 
 function labelFontSize(label: string) {
   if (label.length <= 3) return 28
@@ -43,7 +40,7 @@ export default async function OgImage({
           justifyContent: 'center',
           background: '#0a0a0b',
           color: '#a1a1aa',
-          fontFamily: 'Geist Sans',
+          fontFamily: 'Geist',
           fontSize: 32,
         }}
       >
@@ -53,7 +50,7 @@ export default async function OgImage({
     )
   }
 
-  const geistSans = await geistSansFetch
+  const geistSans = await geistSansFont
   const tierCount = data.rows.length
   const firstThreeRows = data.rows
     .slice(0, 3)
@@ -68,7 +65,7 @@ export default async function OgImage({
         height: '100%',
         background: '#0a0a0b',
         color: '#fafafa',
-        fontFamily: 'Geist Sans',
+        fontFamily: 'Geist',
         padding: 64,
       }}
     >
@@ -202,7 +199,7 @@ export default async function OgImage({
       ...size,
       fonts: [
         {
-          name: 'Geist Sans',
+          name: 'Geist',
           data: geistSans,
           style: 'normal',
           weight: 400,
