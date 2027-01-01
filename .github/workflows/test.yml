@@ -3,11 +3,27 @@ name: Tests
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.agents/**'
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.agents/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
-  test:
+  checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -20,18 +36,39 @@ jobs:
           node-version: 22.13
           cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --prefer-offline
 
       - run: pnpm typecheck
 
       - run: pnpm lint
 
-      - run: pnpm test
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --prefer-offline
+
+      - run: pnpm exec vitest run --shard=${{ matrix.shard }}/2
 
   e2e:
-    needs: test
     # Fork PRs have no access to repository secrets.
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       DATABASE_URI: postgres://postgres:postgres@localhost:5432/tier_maker_e2e
       NEON_WS_PROXY: 127.0.0.1:5433/v1?address=postgres:5432
@@ -52,15 +89,28 @@ jobs:
           node-version: 22.13
           cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('**/*.ts', '**/*.tsx', '**/*.css') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      - run: pnpm install --frozen-lockfile --prefer-offline
 
       - run: echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
 
-      - run: docker compose -f compose.e2e.yaml up -d --wait
+      - name: Start E2E services and install Playwright Chromium
+        run: |
+          docker compose -f compose.e2e.yaml up -d --wait &
+          compose_pid=$!
+          pnpm exec playwright install --with-deps --only-shell chromium &
+          pw_pid=$!
+          wait "$compose_pid"
+          wait "$pw_pid"
 
       - run: e2e/migrate.sh
-
-      - run: pnpm exec playwright install --with-deps chromium
 
       - run: pnpm test:e2e
 
