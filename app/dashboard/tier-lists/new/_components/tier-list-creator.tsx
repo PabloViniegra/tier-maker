@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { toast } from 'sonner'
-import { DragDropContext } from '@hello-pangea/dnd'
+import { DragDropContext, type OnDragEndResponder } from '@hello-pangea/dnd'
 import { PlusIcon } from '@phosphor-icons/react'
 import {
   useTierEditor,
@@ -17,6 +17,7 @@ import {
   type TierListDetailSeed,
 } from '@/lib/stores/tier-editor'
 import { useTierDnd } from '@/lib/hooks/use-tier-dnd'
+import { TIER_ROW_DRAG_TYPE } from '@/lib/hooks/tier-dnd-constants'
 import { MAX_FILE_SIZE, MAX_ITEM_COUNT } from '@/lib/validators/tier-list'
 import { compressImage } from '@/lib/image-compress'
 import { unwrapAction } from '@/lib/action-result'
@@ -288,6 +289,18 @@ export function TierListCreator({
     })
   }, [router, isEditMode, editId])
 
+  const handleDragEnd: OnDragEndResponder = (result, provided) => {
+    if (result.type === TIER_ROW_DRAG_TYPE) {
+      if (result.destination) {
+        useTierEditor
+          .getState()
+          .moveRow(result.draggableId, result.destination.index)
+      }
+      return
+    }
+    onDragEnd(result, provided)
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -298,14 +311,14 @@ export function TierListCreator({
         <SaveBar onSave={handleSave} isSaving={isPending} />
       </PageHeader>
 
-      <DragDropContext onDragEnd={onDragEnd}>
+      <DragDropContext onDragEnd={handleDragEnd}>
         <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[320px_minmax(0,1fr)_260px] lg:items-start">
           <ItemBank
             onPickFiles={openModal}
             onRetryFailed={handleRetryFailed}
             committedUrls={committedUrls}
           />
-          <TierBoard />
+          <TierBoard canReorderRows={isEditMode} />
           <MetadataPanel
             categoryPresets={categoryPresets}
             userPresets={userCategoryPresets}

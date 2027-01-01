@@ -1,4 +1,5 @@
 export const BANK_DROPPABLE = 'bank'
+export const TIER_ROW_DRAG_TYPE = 'tier-row'
 const ROW_PREFIX = 'row:'
 
 export const DRAG_HANDLE_INSTRUCTIONS =

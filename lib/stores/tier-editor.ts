@@ -78,6 +78,7 @@ type Actions = {
   removeItem: (input: RemoveItem) => void
   removeItemEverywhere: (id: string) => void
   moveItem: (input: MoveItem) => void
+  moveRow: (id: string, targetIndex: number) => void
   updateRow: (
     id: string,
     patch: Partial<Pick<EditorTierRow, 'label' | 'color'>>
@@ -213,6 +214,25 @@ export const useTierEditor = create<State & Actions>()((set) => ({
           if (r.id !== targetId) return r
           return { ...r, items: insertAt(r.items, targetIndex, item) }
         }),
+      }
+    }),
+  moveRow: (id, targetIndex) =>
+    set((s) => {
+      const sourceIndex = s.rows.findIndex((row) => row.id === id)
+      if (
+        sourceIndex === -1 ||
+        sourceIndex === targetIndex ||
+        targetIndex < 0 ||
+        targetIndex >= s.rows.length
+      )
+        return s
+
+      return {
+        rows: insertAt(
+          removeAt(s.rows, sourceIndex),
+          targetIndex,
+          s.rows[sourceIndex]
+        ),
       }
     }),
   updateRow: (id, patch) =>

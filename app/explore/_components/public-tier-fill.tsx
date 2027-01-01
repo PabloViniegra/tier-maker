@@ -11,6 +11,7 @@ import {
 import Link from 'next/link'
 import { DRAG_HANDLE_INSTRUCTIONS } from '@/lib/hooks/tier-dnd-constants'
 import { useTierDnd } from '@/lib/hooks/use-tier-dnd'
+import { useTierDropTarget } from '@/lib/hooks/use-tier-drop-target'
 import { TierBoard } from '@/app/dashboard/tier-lists/new/_components/tier-board'
 import { ItemBankStrip } from '@/app/dashboard/tier-lists/[id]/_components/item-bank-strip'
 import { FillLayout } from '@/app/dashboard/tier-lists/[id]/_components/fill-layout'
@@ -100,6 +101,10 @@ export function PublicTierFill({
     openMoveMenu,
     undoLastMove,
   } = useTierDnd()
+  const { tierDropTarget, ...dragResponders } = useTierDropTarget(
+    boardRef,
+    onDragEnd
+  )
   const consentPending = useConsentPending()
   const [resetting, setResetting] = useState(false)
 
@@ -248,7 +253,7 @@ export function PublicTierFill({
 
       {isInteractive ? (
         <DragDropContext
-          onDragEnd={onDragEnd}
+          {...dragResponders}
           dragHandleUsageInstructions={DRAG_HANDLE_INSTRUCTIONS}
         >
           <div
@@ -265,6 +270,7 @@ export function PublicTierFill({
                 rowMinHeight="24"
                 boardRef={boardRef}
                 mode="fill"
+                tierDropTarget={tierDropTarget}
                 onReturnToBank={(itemId) => moveItemTo(itemId, null)}
                 onOpenMoveMenu={openMoveMenu}
               />

@@ -87,6 +87,44 @@ describe('useTierEditor — setMetadata', () => {
   })
 })
 
+describe('useTierEditor — moveRow', () => {
+  beforeEach(() => reset())
+
+  it('saves the reordered tiers with the items still in their original tier', () => {
+    const state = useTierEditor.getState()
+    const [first, second, third] = state.rows
+    const item = { label: 'Flan', url: 'https://blob/flan.png' }
+    const itemId = state.addUploadingItem(item.label)
+    state.markItemUploaded(itemId, item.url)
+    state.moveItem({
+      source: 'bank',
+      sourceIndex: 0,
+      target: 'row',
+      targetId: first.id,
+      targetIndex: 0,
+    })
+
+    state.moveRow(first.id, 2)
+
+    const { rows } = buildSavePayload(useTierEditor.getState())
+    expect(rows.map((row) => row.id)).toEqual([
+      second.id,
+      third.id,
+      first.id,
+      ...state.rows.slice(3).map((row) => row.id),
+    ])
+    expect(rows[2]).toEqual({ ...first, items: [item] })
+  })
+
+  it('keeps state intact for a drop in the same position', () => {
+    const state = useTierEditor.getState()
+
+    state.moveRow(state.rows[0].id, 0)
+
+    expect(useTierEditor.getState()).toBe(state)
+  })
+})
+
 describe('useTierEditor — bank item lifecycle', () => {
   beforeEach(() => reset())
 

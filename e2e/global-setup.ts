@@ -33,6 +33,7 @@ export default async function globalSetup(config: FullConfig) {
       title: E2E_PUBLIC_TITLE,
       slug: publicSlug,
       creatorId: null,
+      extraItems: 6,
     })
     return seedTierList(database, {
       title: E2E_OWNER_TITLE,

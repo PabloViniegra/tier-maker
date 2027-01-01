@@ -13,6 +13,7 @@ import {
 import { useConsentPending } from '@/lib/hooks/use-consent-pending'
 import { DRAG_HANDLE_INSTRUCTIONS } from '@/lib/hooks/tier-dnd-constants'
 import { useTierDnd } from '@/lib/hooks/use-tier-dnd'
+import { useTierDropTarget } from '@/lib/hooks/use-tier-drop-target'
 import { cn } from '@/lib/utils'
 import { unwrapAction } from '@/lib/action-result'
 import { createSerializedSaver } from '@/lib/utils/serialized-save'
@@ -124,6 +125,10 @@ export function TierListEditor({ id, data }: Props) {
     onDragEnd,
     openMoveMenu,
   } = useTierDnd()
+  const { tierDropTarget, ...dragResponders } = useTierDropTarget(
+    boardRef,
+    onDragEnd
+  )
   const consentPending = useConsentPending()
 
   return (
@@ -144,7 +149,7 @@ export function TierListEditor({ id, data }: Props) {
 
       {/* Single DragDropContext wraps both board and bank */}
       <DragDropContext
-        onDragEnd={onDragEnd}
+        {...dragResponders}
         dragHandleUsageInstructions={DRAG_HANDLE_INSTRUCTIONS}
       >
         <div role="status" aria-live="polite" className="sr-only">
@@ -161,6 +166,7 @@ export function TierListEditor({ id, data }: Props) {
                 rowMinHeight="24"
                 boardRef={boardRef}
                 mode="fill"
+                tierDropTarget={tierDropTarget}
                 onReturnToBank={(itemId) => moveItemTo(itemId, null)}
                 onOpenMoveMenu={openMoveMenu}
               />

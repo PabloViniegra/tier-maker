@@ -2,24 +2,35 @@
 
 import { useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { Droppable, Draggable } from '@hello-pangea/dnd'
+import {
+  Droppable,
+  Draggable,
+  type DraggableProvidedDragHandleProps,
+} from '@hello-pangea/dnd'
 import { motion } from 'motion/react'
 import {
   XIcon,
   CircleNotchIcon,
   PlusIcon,
   PaletteIcon,
+  DotsSixVerticalIcon,
 } from '@phosphor-icons/react'
-import { useTierEditor } from '@/lib/stores/tier-editor'
+import { useTierEditor, type EditorTierRow } from '@/lib/stores/tier-editor'
 import {
   droppableIdForRow,
   findDragHandle,
+  TIER_ROW_DRAG_TYPE,
 } from '@/lib/hooks/tier-dnd-constants'
+import {
+  fillDragStyle,
+  type TierDropTarget,
+} from '@/lib/hooks/use-tier-drop-target'
 import { cn } from '@/lib/utils'
 import { rankLabelSizeClass, rankLabelTextColor } from '@/lib/utils/rank-label'
 import {
   dragActiveVariants,
   fadeUpVariants,
+  fillDragActiveVariants,
   hoverRevealVariants,
   staggerIndex,
   STAGGER_DELAY,
@@ -47,6 +58,7 @@ type TierRowChipProps = {
   label: string
   color: string
   canRemove: boolean
+  dragHandleProps?: DraggableProvidedDragHandleProps | null
   readOnly?: boolean
   height?: '20' | '24'
   onLabelChange: (label: string) => void
@@ -58,6 +70,7 @@ function TierRowChip({
   label,
   color,
   canRemove,
+  dragHandleProps,
   readOnly = false,
   height = '20',
   onLabelChange,
@@ -115,6 +128,15 @@ function TierRowChip({
       initial="rest"
       whileHover="hover"
     >
+      {dragHandleProps && (
+        <span
+          {...dragHandleProps}
+          aria-label={`Reorder ${label} tier`}
+          className="absolute top-0 left-0 flex size-7 cursor-grab items-center justify-center rounded-md hover:bg-current/20 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:cursor-grabbing"
+        >
+          <DotsSixVerticalIcon size={16} weight="bold" aria-hidden="true" />
+        </span>
+      )}
       {editing ? (
         <input
           ref={inputRef}
@@ -192,6 +214,8 @@ type TierBoardProps = {
   rowMinHeight?: '20' | '24'
   boardRef?: React.RefObject<HTMLElement | null>
   mode?: 'structure' | 'fill'
+  canReorderRows?: boolean
+  tierDropTarget?: TierDropTarget | null
   onReturnToBank?: (itemId: string) => void
   onOpenMoveMenu?: (itemId: string) => void
 }
@@ -200,6 +224,8 @@ export function TierBoard({
   rowMinHeight = '20',
   boardRef,
   mode = 'structure',
+  canReorderRows = false,
+  tierDropTarget,
   onReturnToBank,
   onOpenMoveMenu,
 }: TierBoardProps) {
@@ -215,192 +241,276 @@ export function TierBoard({
   const rowHeightCls = lg ? 'min-h-24' : 'min-h-20'
   const imgSize = lg ? 80 : 64
 
+  function renderRow(
+    row: EditorTierRow,
+    index: number,
+    dragHandleProps?: DraggableProvidedDragHandleProps | null
+  ) {
+    const droppableId = droppableIdForRow(row.id)
+    const target =
+      tierDropTarget?.droppableId === droppableId ? tierDropTarget : null
+    const targetItems = target
+      ? row.items.filter((item) => item.id !== target.draggableId)
+      : []
+    const insertBefore =
+      target && !target.edge && target.index < targetItems.length
+    const markerItem =
+      target && target.edge !== 'placeholder'
+        ? targetItems[insertBefore ? target.index : target.index - 1]
+        : undefined
+
+    return (
+      <motion.div
+        key={row.id}
+        variants={fadeUpVariants}
+        initial="hidden"
+        animate="visible"
+        custom={staggerIndex(index) * STAGGER_DELAY}
+        className="flex items-stretch gap-1.5"
+        data-testid="tier-row"
+      >
+        <TierRowChip
+          label={row.label}
+          color={row.color}
+          height={rowMinHeight}
+          readOnly={!isStructure}
+          canRemove={isStructure && rows.length > 1}
+          dragHandleProps={dragHandleProps}
+          onLabelChange={(label) => updateRow(row.id, { label })}
+          onColorChange={(color) => updateRow(row.id, { color })}
+          onRemove={() => {
+            if (
+              window.confirm(
+                `Remove the ${row.label} tier? Its items will return to the item bank.`
+              )
+            ) {
+              removeRow(row.id)
+            }
+          }}
+        />
+        <Droppable droppableId={droppableId} direction="horizontal">
+          {(provided, snapshot) => (
+            <div
+              ref={provided.innerRef}
+              {...provided.droppableProps}
+              role="list"
+              aria-label={`${row.label} tier items`}
+              className={cn(
+                `relative flex ${rowHeightCls} flex-1 flex-wrap items-center gap-1.5 rounded border border-border bg-surface px-2 py-1.5 transition-colors`,
+                (isStructure ? snapshot.isDraggingOver : target) &&
+                  'border-primary/60 bg-primary/5',
+                target?.edge === 'placeholder' &&
+                  '[&>[data-rfd-placeholder-context-id]]:rounded [&>[data-rfd-placeholder-context-id]]:bg-primary/10 [&>[data-rfd-placeholder-context-id]]:outline-2 [&>[data-rfd-placeholder-context-id]]:outline-primary [&>[data-rfd-placeholder-context-id]]:outline-dashed'
+              )}
+              data-testid="tier-row-droppable"
+            >
+              {target && targetItems.length === 0 && (
+                <span
+                  aria-hidden="true"
+                  data-testid="tier-drop-indicator"
+                  className="pointer-events-none absolute start-2 top-1/2 size-20 -translate-y-1/2 rounded border-2 border-dashed border-primary bg-primary/10"
+                />
+              )}
+              {row.items.length === 0 &&
+                !(isStructure ? snapshot.isDraggingOver : target) && (
+                  <span className="text-xs text-muted-foreground">
+                    Drop items here
+                  </span>
+                )}
+              <TooltipProvider>
+                {row.items.map((item, index) => (
+                  <Draggable
+                    key={item.id}
+                    draggableId={item.id}
+                    index={index}
+                    disableInteractiveElementBlocking
+                  >
+                    {(dragProvided, dragSnapshot) => (
+                      <div
+                        ref={dragProvided.innerRef}
+                        {...dragProvided.draggableProps}
+                        {...dragProvided.dragHandleProps}
+                        style={
+                          isStructure
+                            ? dragProvided.draggableProps.style
+                            : fillDragStyle(dragProvided, dragSnapshot, false)
+                        }
+                        className={cn(
+                          'group/item relative shrink-0 rounded-sm',
+                          itemCls,
+                          'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none'
+                        )}
+                        data-testid="row-item"
+                        aria-haspopup={onOpenMoveMenu && 'menu'}
+                        onClick={() => onOpenMoveMenu?.(item.id)}
+                        onKeyDown={(event) => {
+                          if (
+                            onOpenMoveMenu &&
+                            event.key === 'Enter' &&
+                            !dragSnapshot.isDragging
+                          ) {
+                            event.preventDefault()
+                            onOpenMoveMenu(item.id)
+                            return
+                          }
+                          if (
+                            !onReturnToBank ||
+                            dragSnapshot.isDragging ||
+                            (event.key !== 'Delete' &&
+                              event.key !== 'Backspace')
+                          )
+                            return
+                          event.preventDefault()
+                          onReturnToBank(item.id)
+                          requestAnimationFrame(() =>
+                            findDragHandle(item.id)?.focus()
+                          )
+                        }}
+                      >
+                        {item.id === markerItem?.id && (
+                          <span
+                            aria-hidden="true"
+                            data-testid="tier-drop-indicator"
+                            className={cn(
+                              'pointer-events-none absolute -inset-y-1 z-10 w-1 rounded-full bg-primary ring-2 ring-surface',
+                              insertBefore ? '-start-[5px]' : '-end-[5px]'
+                            )}
+                          />
+                        )}
+                        <motion.div
+                          initial="rest"
+                          variants={
+                            isStructure
+                              ? dragActiveVariants
+                              : fillDragActiveVariants
+                          }
+                          animate={
+                            dragSnapshot.isDragging &&
+                            (isStructure || dragSnapshot.mode === 'FLUID')
+                              ? 'dragging'
+                              : 'idle'
+                          }
+                          whileHover="hover"
+                          className="relative h-full w-full overflow-hidden rounded border border-border bg-background"
+                        >
+                          {item.status === 'uploaded' && item.url ? (
+                            <Tooltip>
+                              <TooltipTrigger
+                                render={<span />}
+                                className="block h-full w-full"
+                                aria-label={item.label}
+                              >
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={item.url}
+                                  alt={item.label}
+                                  width={imgSize}
+                                  height={imgSize}
+                                  className="h-full w-full object-cover"
+                                  draggable={false}
+                                />
+                              </TooltipTrigger>
+                              <TooltipContent>{item.label}</TooltipContent>
+                            </Tooltip>
+                          ) : item.status === 'uploading' ? (
+                            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                              <CircleNotchIcon
+                                weight="bold"
+                                size={12}
+                                className="animate-spin motion-reduce:animate-none"
+                                aria-hidden="true"
+                              />
+                            </div>
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-destructive/20 text-destructive">
+                              <XIcon
+                                weight="bold"
+                                size={12}
+                                aria-hidden="true"
+                              />
+                            </div>
+                          )}
+                          {isStructure && (
+                            <motion.button
+                              type="button"
+                              variants={hoverRevealVariants}
+                              whileFocus="hover"
+                              onClick={() => {
+                                if (
+                                  window.confirm(
+                                    `Remove ${item.label} from the ${row.label} tier?`
+                                  )
+                                ) {
+                                  removeItem({
+                                    source: 'row',
+                                    id: item.id,
+                                    rowId: row.id,
+                                  })
+                                }
+                              }}
+                              className="absolute top-0 right-0 rounded bg-background/80 p-0.5 text-muted-foreground hover:text-foreground"
+                              aria-label={`Remove ${item.label}`}
+                            >
+                              <XIcon
+                                weight="bold"
+                                size={10}
+                                aria-hidden="true"
+                              />
+                            </motion.button>
+                          )}
+                        </motion.div>
+                      </div>
+                    )}
+                  </Draggable>
+                ))}
+              </TooltipProvider>
+              {provided.placeholder}
+            </div>
+          )}
+        </Droppable>
+      </motion.div>
+    )
+  }
+
   return (
     <section
       ref={boardRef}
       className="flex flex-col gap-1.5"
       aria-label="Tier list board"
     >
-      {rows.map((row, index) => (
-        <motion.div
-          key={row.id}
-          variants={fadeUpVariants}
-          initial="hidden"
-          animate="visible"
-          custom={staggerIndex(index) * STAGGER_DELAY}
-          className="flex items-stretch gap-1.5"
-          data-testid="tier-row"
-        >
-          <TierRowChip
-            label={row.label}
-            color={row.color}
-            height={rowMinHeight}
-            readOnly={!isStructure}
-            canRemove={isStructure && rows.length > 1}
-            onLabelChange={(label) => updateRow(row.id, { label })}
-            onColorChange={(color) => updateRow(row.id, { color })}
-            onRemove={() => {
-              if (
-                window.confirm(
-                  `Remove the ${row.label} tier? Its items will return to the item bank.`
-                )
-              ) {
-                removeRow(row.id)
-              }
-            }}
-          />
-          <Droppable
-            droppableId={droppableIdForRow(row.id)}
-            direction="horizontal"
-          >
-            {(provided, snapshot) => (
-              <div
-                ref={provided.innerRef}
-                {...provided.droppableProps}
-                role="list"
-                aria-label={`${row.label} tier items`}
-                className={cn(
-                  `flex ${rowHeightCls} flex-1 flex-wrap items-center gap-1.5 rounded border border-border bg-surface px-2 py-1.5 transition-colors`,
-                  snapshot.isDraggingOver && 'border-primary/40 bg-primary/5'
-                )}
-                data-testid="tier-row-droppable"
-              >
-                {row.items.length === 0 && !snapshot.isDraggingOver && (
-                  <span className="text-xs text-muted-foreground">
-                    Drop items here
-                  </span>
-                )}
-                <TooltipProvider>
-                  {row.items.map((item, index) => (
-                    <Draggable
-                      key={item.id}
-                      draggableId={item.id}
-                      index={index}
-                      disableInteractiveElementBlocking
+      {canReorderRows ? (
+        <Droppable droppableId="tier-rows" type={TIER_ROW_DRAG_TYPE}>
+          {(provided) => (
+            <div
+              ref={provided.innerRef}
+              {...provided.droppableProps}
+              className="-mb-1.5 flex flex-col"
+            >
+              {rows.map((row, index) => (
+                <Draggable
+                  key={row.id}
+                  draggableId={row.id}
+                  index={index}
+                  isDragDisabled={rows.length < 2}
+                >
+                  {(dragProvided) => (
+                    <div
+                      ref={dragProvided.innerRef}
+                      {...dragProvided.draggableProps}
+                      className="mb-1.5"
                     >
-                      {(dragProvided, dragSnapshot) => (
-                        <div
-                          ref={dragProvided.innerRef}
-                          {...dragProvided.draggableProps}
-                          {...dragProvided.dragHandleProps}
-                          className={cn(
-                            'group/item relative shrink-0 rounded-sm',
-                            itemCls,
-                            'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none'
-                          )}
-                          data-testid="row-item"
-                          aria-haspopup={onOpenMoveMenu && 'menu'}
-                          onClick={() => onOpenMoveMenu?.(item.id)}
-                          onKeyDown={(event) => {
-                            if (
-                              onOpenMoveMenu &&
-                              event.key === 'Enter' &&
-                              !dragSnapshot.isDragging
-                            ) {
-                              event.preventDefault()
-                              onOpenMoveMenu(item.id)
-                              return
-                            }
-                            if (
-                              !onReturnToBank ||
-                              dragSnapshot.isDragging ||
-                              (event.key !== 'Delete' &&
-                                event.key !== 'Backspace')
-                            )
-                              return
-                            event.preventDefault()
-                            onReturnToBank(item.id)
-                            requestAnimationFrame(() =>
-                              findDragHandle(item.id)?.focus()
-                            )
-                          }}
-                        >
-                          <motion.div
-                            initial="rest"
-                            variants={dragActiveVariants}
-                            animate={
-                              dragSnapshot.isDragging ? 'dragging' : 'idle'
-                            }
-                            whileHover="hover"
-                            className="relative h-full w-full overflow-hidden rounded border border-border bg-background"
-                          >
-                            {item.status === 'uploaded' && item.url ? (
-                              <Tooltip>
-                                <TooltipTrigger
-                                  render={<span />}
-                                  className="block h-full w-full"
-                                  aria-label={item.label}
-                                >
-                                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                                  <img
-                                    src={item.url}
-                                    alt={item.label}
-                                    width={imgSize}
-                                    height={imgSize}
-                                    className="h-full w-full object-cover"
-                                    draggable={false}
-                                  />
-                                </TooltipTrigger>
-                                <TooltipContent>{item.label}</TooltipContent>
-                              </Tooltip>
-                            ) : item.status === 'uploading' ? (
-                              <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                                <CircleNotchIcon
-                                  weight="bold"
-                                  size={12}
-                                  className="animate-spin motion-reduce:animate-none"
-                                  aria-hidden="true"
-                                />
-                              </div>
-                            ) : (
-                              <div className="flex h-full w-full items-center justify-center bg-destructive/20 text-destructive">
-                                <XIcon
-                                  weight="bold"
-                                  size={12}
-                                  aria-hidden="true"
-                                />
-                              </div>
-                            )}
-                            {isStructure && (
-                              <motion.button
-                                type="button"
-                                variants={hoverRevealVariants}
-                                whileFocus="hover"
-                                onClick={() => {
-                                  if (
-                                    window.confirm(
-                                      `Remove ${item.label} from the ${row.label} tier?`
-                                    )
-                                  ) {
-                                    removeItem({
-                                      source: 'row',
-                                      id: item.id,
-                                      rowId: row.id,
-                                    })
-                                  }
-                                }}
-                                className="absolute top-0 right-0 rounded bg-background/80 p-0.5 text-muted-foreground hover:text-foreground"
-                                aria-label={`Remove ${item.label}`}
-                              >
-                                <XIcon
-                                  weight="bold"
-                                  size={10}
-                                  aria-hidden="true"
-                                />
-                              </motion.button>
-                            )}
-                          </motion.div>
-                        </div>
-                      )}
-                    </Draggable>
-                  ))}
-                </TooltipProvider>
-                {provided.placeholder}
-              </div>
-            )}
-          </Droppable>
-        </motion.div>
-      ))}
+                      {renderRow(row, index, dragProvided.dragHandleProps)}
+                    </div>
+                  )}
+                </Draggable>
+              ))}
+              {provided.placeholder}
+            </div>
+          )}
+        </Droppable>
+      ) : (
+        rows.map((row, index) => renderRow(row, index))
+      )}
 
       {isStructure && rows.length < 10 && (
         <Button

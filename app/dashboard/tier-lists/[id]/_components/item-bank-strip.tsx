@@ -6,7 +6,8 @@ import { XIcon, CircleNotchIcon } from '@phosphor-icons/react'
 import { useTierEditor } from '@/lib/stores/tier-editor'
 import { BANK_DROPPABLE } from '@/lib/hooks/tier-dnd-constants'
 import { useSideBank } from '@/lib/hooks/use-side-bank'
-import { dragActiveVariants, hoverRevealVariants } from '@/lib/motion-variants'
+import { fillDragStyle } from '@/lib/hooks/use-tier-drop-target'
+import { fillDragActiveVariants } from '@/lib/motion-variants'
 import { cn } from '@/lib/utils'
 import {
   Tooltip,
@@ -16,17 +17,13 @@ import {
 } from '@/components/ui/tooltip'
 
 export function ItemBankStrip({
-  mode = 'fill',
   showInstructions = false,
   onOpenMoveMenu,
 }: {
-  mode?: 'structure' | 'fill'
   showInstructions?: boolean
   onOpenMoveMenu?: (itemId: string) => void
 }) {
   const bankItems = useTierEditor((s) => s.bankItems)
-  const removeItem = useTierEditor((s) => s.removeItem)
-  const canRemove = mode === 'structure'
   const isSideBank = useSideBank()
 
   return (
@@ -81,6 +78,7 @@ export function ItemBankStrip({
                       ref={dragProvided.innerRef}
                       {...dragProvided.draggableProps}
                       {...dragProvided.dragHandleProps}
+                      style={fillDragStyle(dragProvided, dragSnapshot, true)}
                       aria-haspopup={onOpenMoveMenu && 'menu'}
                       onClick={() => onOpenMoveMenu?.(item.id)}
                       onKeyDown={(event) => {
@@ -97,8 +95,13 @@ export function ItemBankStrip({
                     >
                       <motion.div
                         initial="rest"
-                        variants={dragActiveVariants}
-                        animate={dragSnapshot.isDragging ? 'dragging' : 'idle'}
+                        variants={fillDragActiveVariants}
+                        animate={
+                          dragSnapshot.isDragging &&
+                          dragSnapshot.mode === 'FLUID'
+                            ? 'dragging'
+                            : 'idle'
+                        }
                         whileHover="hover"
                         className="relative h-full w-full overflow-hidden rounded border border-border bg-background"
                       >
@@ -135,26 +138,6 @@ export function ItemBankStrip({
                           <div className="flex h-full w-full items-center justify-center bg-destructive/20 text-destructive">
                             <XIcon weight="bold" size={14} aria-hidden="true" />
                           </div>
-                        )}
-                        {canRemove && (
-                          <motion.button
-                            type="button"
-                            variants={hoverRevealVariants}
-                            whileFocus="hover"
-                            onClick={() => {
-                              if (
-                                window.confirm(
-                                  `Remove ${item.label} from this tier list?`
-                                )
-                              ) {
-                                removeItem({ source: 'bank', id: item.id })
-                              }
-                            }}
-                            className="absolute top-0 right-0 rounded bg-background/80 p-0.5 text-muted-foreground hover:text-foreground"
-                            aria-label={`Remove ${item.label}`}
-                          >
-                            <XIcon weight="bold" size={10} aria-hidden="true" />
-                          </motion.button>
                         )}
                       </motion.div>
                     </div>

@@ -76,10 +76,21 @@ export async function seedUser(
 
 export async function seedTierList(
   database: E2EDatabase,
-  input: { title: string; slug: string; creatorId: string | null }
+  input: {
+    title: string
+    slug: string
+    creatorId: string | null
+    extraItems?: number
+  }
 ) {
   const id = crypto.randomUUID()
-  const items = JSON.stringify([{ url: E2E_IMAGE_URL, label: E2E_ITEM_LABEL }])
+  const items = JSON.stringify([
+    { url: E2E_IMAGE_URL, label: E2E_ITEM_LABEL },
+    ...Array.from({ length: input.extraItems ?? 0 }, (_, index) => ({
+      url: E2E_IMAGE_URL.replace('e2e-item', `ranking-card-${index + 1}`),
+      label: `Ranking card ${index + 1}`,
+    })),
+  ])
   await database.execute(sql`
     INSERT INTO tier_templates
       (id, title, slug, description, category, creator_id, sidebar_items, is_public)

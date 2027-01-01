@@ -95,6 +95,15 @@ export const dragActiveVariants = {
   },
 } satisfies Variants
 
+export const fillDragActiveVariants = {
+  idle: { transform: 'scale(1)', opacity: 1 },
+  dragging: {
+    transform: 'scale(1.035)',
+    opacity: 0.9,
+    transition: { duration: 0.12, ease: EASE_SMOOTH },
+  },
+} satisfies Variants
+
 export const sidebarVariants: Variants = {
   expanded: { width: 240 },
   collapsed: { width: 56 },
