@@ -1,9 +1,9 @@
 'use client'
 
 import { useRef, useState, useTransition } from 'react'
+import dynamic from 'next/dynamic'
 import { AnimatePresence, motion } from 'motion/react'
 import {
-  CheckIcon,
   CaretDownIcon,
   CaretUpDownIcon,
   GlobeIcon,
@@ -18,15 +18,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-} from '@/components/ui/command'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
@@ -49,6 +40,18 @@ import {
 import type { UserCategoryPreset } from '@/lib/queries/user-category-presets'
 
 const ACCEPT = ALLOWED_IMAGE_TYPES.join(',')
+
+const CategoryComboboxContent = dynamic(
+  () =>
+    import('./category-combobox-content').then(
+      (m) => m.CategoryComboboxContent
+    ),
+  { ssr: false, loading: () => <div className="h-56" /> }
+)
+
+function prefetchCategoryCombobox() {
+  void import('./category-combobox-content').catch(() => {})
+}
 
 const VISIBILITY_OPTIONS = [
   { value: true, label: 'Public', Icon: GlobeIcon },
@@ -199,6 +202,8 @@ export function MetadataPanel({
                   variant="outline"
                   role="combobox"
                   aria-expanded={categoryOpen}
+                  onPointerEnter={prefetchCategoryCombobox}
+                  onFocus={prefetchCategoryCombobox}
                   className="w-full justify-between font-normal"
                 />
               }
@@ -222,107 +227,19 @@ export function MetadataPanel({
               className="w-[var(--anchor-width)] p-0"
               align="start"
             >
-              <Command
-                filter={(value, search) => {
-                  if (value.toLowerCase().includes(search.toLowerCase()))
-                    return 1
-                  return 0
-                }}
-              >
-                <CommandInput
-                  value={categoryInput}
-                  onValueChange={setCategoryInput}
-                  aria-label="Search or type a category"
-                  placeholder="Search or type a category…"
-                />
-                <CommandList>
-                  <CommandEmpty>
-                    <div className="flex flex-col gap-1 p-1">
-                      <button
-                        type="button"
-                        onClick={() => selectCategory(inputTrimmed)}
-                        className="rounded px-2 py-1.5 text-left text-sm text-primary-text hover:bg-accent hover:text-accent-foreground"
-                      >
-                        Use “{inputTrimmed}”
-                      </button>
-                      {inputTrimmed && !isAlreadyPreset && (
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={handleSaveAndUse}
-                          className="rounded px-2 py-1.5 text-left text-sm font-medium text-primary-text hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
-                        >
-                          Save and use “{inputTrimmed}”
-                        </button>
-                      )}
-                    </div>
-                  </CommandEmpty>
-
-                  {filteredDefaults.length > 0 && (
-                    <CommandGroup heading="Presets">
-                      {filteredDefaults.map((preset) => (
-                        <CommandItem
-                          key={preset}
-                          value={preset}
-                          onSelect={selectCategory}
-                        >
-                          {preset}
-                          <CheckIcon
-                            weight="bold"
-                            className={cn(
-                              'ml-auto opacity-0',
-                              metadata.category === preset && 'opacity-100'
-                            )}
-                            aria-hidden="true"
-                          />
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  )}
-
-                  {filteredUser.length > 0 && (
-                    <>
-                      {filteredDefaults.length > 0 && <CommandSeparator />}
-                      <CommandGroup heading="My categories">
-                        {filteredUser.map((preset) => (
-                          <CommandItem
-                            key={preset.id}
-                            value={preset.name}
-                            onSelect={selectCategory}
-                            className="group"
-                          >
-                            <span className="flex-1">{preset.name}</span>
-                            <CheckIcon
-                              weight="bold"
-                              className={cn(
-                                'shrink-0 opacity-0',
-                                metadata.category === preset.name &&
-                                  'opacity-100'
-                              )}
-                              aria-hidden="true"
-                            />
-                            <button
-                              type="button"
-                              aria-label={`Delete preset ${preset.name}`}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                handleDeletePreset(preset)
-                              }}
-                              className="ml-1 shrink-0 rounded opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:text-destructive focus-visible:opacity-100"
-                            >
-                              <XIcon
-                                weight="bold"
-                                size={12}
-                                aria-hidden="true"
-                              />
-                            </button>
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
-                    </>
-                  )}
-                </CommandList>
-              </Command>
+              <CategoryComboboxContent
+                categoryInput={categoryInput}
+                onCategoryInputChange={setCategoryInput}
+                selectedCategory={metadata.category}
+                inputTrimmed={inputTrimmed}
+                isAlreadyPreset={isAlreadyPreset}
+                isPending={isPending}
+                filteredDefaults={filteredDefaults}
+                filteredUser={filteredUser}
+                onSelectCategory={selectCategory}
+                onSaveAndUse={handleSaveAndUse}
+                onDeletePreset={handleDeletePreset}
+              />
             </PopoverContent>
           </Popover>
         </div>

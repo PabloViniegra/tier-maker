@@ -176,6 +176,12 @@ function TierRowChip({
         <div className="absolute bottom-0 left-0 size-7">
           <PopoverTrigger
             aria-label="Change tier color"
+            onPointerEnter={() => {
+              void import('./tier-color-picker').catch(() => {})
+            }}
+            onFocus={() => {
+              void import('./tier-color-picker').catch(() => {})
+            }}
             className="group/color flex h-full w-full items-end justify-start p-1 focus-visible:outline-none"
           >
             <span className="flex size-6 items-center justify-center rounded-md group-hover/color:bg-current/20 group-focus-visible/color:ring-2 group-focus-visible/color:ring-current">

@@ -69,11 +69,17 @@ export function ExportButton({
     }
   }
 
+  const prefetchExporter = () => {
+    void import('html-to-image').catch(() => {})
+  }
+
   const button = (
     <Button
       variant={variant}
       size="sm"
       onClick={handleExport}
+      onPointerEnter={prefetchExporter}
+      onFocus={prefetchExporter}
       disabled={exporting}
       aria-label="Export"
       aria-busy={exporting}

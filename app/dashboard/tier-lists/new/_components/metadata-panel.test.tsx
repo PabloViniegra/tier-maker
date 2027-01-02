@@ -41,3 +41,28 @@ describe('MetadataPanel — visibility', () => {
     expect(useTierEditor.getState().metadata.isPublic).toBe(false)
   })
 })
+
+describe('MetadataPanel — category combobox', () => {
+  beforeEach(() => {
+    useTierEditor.getState().reset()
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+    Element.prototype.scrollIntoView = () => {}
+  })
+
+  it('lazy-loads presets and focuses the search input when opened', async () => {
+    render(
+      <MetadataPanel
+        categoryPresets={['Gaming', 'Movies']}
+        userPresets={[]}
+      />
+    )
+    fireEvent.click(screen.getByRole('combobox'))
+    const search = await screen.findByLabelText(/search or type a category/i)
+    expect(search).toHaveFocus()
+    expect(await screen.findByText('Gaming')).toBeInTheDocument()
+  })
+})

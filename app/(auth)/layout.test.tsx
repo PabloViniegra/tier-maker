@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
 import AuthLayout from './layout'
 
@@ -79,16 +79,19 @@ describe('AuthLayout', () => {
     expect(img).toHaveAttribute('alt', '')
   })
 
-  it('keeps the static artwork when the device qualifies but WebGL is unavailable', () => {
+  it('keeps the static artwork when the device qualifies but WebGL is unavailable', async () => {
     stubMatchMedia(true)
     const { container } = render(
       <AuthLayout>
         <p>child</p>
       </AuthLayout>
     )
-    expect(container.querySelector('img')?.getAttribute('src')).toContain(
-      'login'
-    )
-    expect(container.querySelector('canvas')).not.toBeInTheDocument()
+    fireEvent.pointerMove(window)
+    await waitFor(() => {
+      expect(container.querySelector('img')?.getAttribute('src')).toContain(
+        'login'
+      )
+      expect(container.querySelector('canvas')).not.toBeInTheDocument()
+    })
   })
 })
